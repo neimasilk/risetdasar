@@ -1,0 +1,23 @@
+[project]
+name = "sigreg-post"
+version = "0.2.0"
+description = "SIGReg post-training on pretrained BERT — thesis v4 (Path B)"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "numpy>=1.24",
+    "datasets>=2.14",
+    "transformers>=4.40",
+    "tqdm>=4.65",
+    "scikit-learn>=1.3",
+    "scipy>=1.11",
+]
+
+# Use PyTorch CUDA wheels (CUDA 12.4 / cu124 — works with CUDA 13.x drivers via forward-compat).
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }

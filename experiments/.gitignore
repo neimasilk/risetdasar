@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.log
+results.tsv
+.venv/
+uv.lock
+runs/*
+!runs/.gitkeep
