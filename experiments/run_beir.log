@@ -1,0 +1,22 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2793.96it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[baseline] SciFact nDCG@10: 0.1649  (n=300 queries)
+[whiten-wikitext (transfer)] SciFact nDCG@10: 0.1871  (n=300 queries)
+[whiten-scifact-corpus (in-domain)] SciFact nDCG@10: 0.3035  (n=300 queries)
+[sigreg-wikitext ckpt:runs/run9_repro_seed42.pt] SciFact nDCG@10: 0.0756  (n=300 queries)
+
+ndcg10_baseline: 0.1649
+ndcg10_final:    0.0756
+ndcg10_delta:    -0.0893

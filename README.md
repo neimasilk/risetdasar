@@ -20,10 +20,9 @@ Konstitusi proyek: [`wiki/manifesto.md`](wiki/manifesto.md). Inspirasi: [Karpath
 
 - [x] Scaffolding wiki + schema (2026-04-23)
 - [x] Ingest paper pondasi — 7 sumber (LeCun 2022, I-JEPA, V-JEPA 2, LeWM, LeJEPA, LLM-JEPA, EBM tutorial)
-- [x] Thesis matang — v4 "SIGReg post-training on BERT" (lihat `wiki/thesis.md`)
-- [x] Eksperimen skeleton + prototype tervalidasi (run 9 "GODFATHER", 2026-04-23)
-- [ ] Isolasi kausal + baseline post-hoc (review 2026-06-10)
-- [ ] BEIR gold-standard eval, scale, multi-base
+- [x] Thesis v4 "SIGReg post-training on BERT" — divalidasi run 9, lalu **FALSIFIED & ditutup** (2026-06-10): whitening post-hoc mendominasi semua rezim + catastrophic forgetting OOD. Negative result terdokumentasi penuh.
+- [x] Isolasi kausal + multi-seed + fair in-domain + BEIR SciFact (2026-06-10)
+- [ ] Siklus berikutnya: seleksi paradigma manifesto §4 / arXiv note negative result / benang "apa yang membuat embedding retrievable" (open-questions #7-8)
 - [ ] Loop otonom aktif
 
-Lihat [`wiki/log.md`](wiki/log.md) untuk kronologi.
+Gagal itu data. Lihat [`wiki/log.md`](wiki/log.md) untuk kronologi.

@@ -65,6 +65,7 @@ class Config:
     device: str = "cuda"
     dtype: torch.dtype = torch.bfloat16
     seed: int = 42
+    save_path: str = ""               # kalau diisi: torch.save encoder state_dict ke path ini di akhir run
 
 
 cfg = Config()
@@ -277,6 +278,11 @@ def main():
     print(f"cfg: {json.dumps({k: v for k, v in asdict(cfg).items() if not isinstance(v, torch.dtype)}, indent=2)}")
     print("=" * 60)
 
+    # re-seed DI SINI (bukan hanya saat import) supaya `train.cfg.seed = X; train.main()`
+    # benar-benar mengganti seed — sebelumnya seed hanya efektif saat import module.
+    torch.manual_seed(cfg.seed)
+    np.random.seed(cfg.seed)
+
     tokenizer, encoder, predictor, dim, mask_id, pad = build_models(cfg)
     n_params = sum(p.numel() for p in encoder.parameters()) + sum(p.numel() for p in predictor.parameters())
     print(f"Total params: {n_params / 1e6:.1f}M  (encoder {sum(p.numel() for p in encoder.parameters())/1e6:.1f}M + predictor {sum(p.numel() for p in predictor.parameters())/1e6:.1f}M)")
@@ -350,6 +356,10 @@ def main():
     print(f"eff_rank_final:     {final_stats['anisotropy']['eff_rank_ratio']:.4f}")
     print(f"num_steps:          {step}")
     print(f"num_params_M:       {n_params / 1e6:.1f}")
+
+    if cfg.save_path:
+        torch.save(encoder.state_dict(), cfg.save_path)
+        print(f"saved encoder state_dict -> {cfg.save_path}")
 
 
 def measure(encoder, tokenizer, cfg, label="", val_loss_fn=None):

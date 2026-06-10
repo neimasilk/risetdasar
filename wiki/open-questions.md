@@ -87,7 +87,13 @@ Ini pertanyaan awal yang kita bawa ke ingest paper pondasi. Akan di-refine/repla
 
 2. ~~Apakah penurunan cos_random sebagian besar efek **mean-shrinking**?~~ — **TERJAWAB SEBAGIAN (2026-06-10, posthoc_baseline.py)**: REFUTED untuk retrieval — centering menurunkan cos_random ke 0.05 tapi R@1 -0.8pp, jadi efek SIGReg bukan mean-shift murahan. TAPI sub-pertanyaan mekanistik tetap terbuka: **paradoks eff_rank** (target N(0,σ²I) tapi eff_rank TURUN 0.067→0.040) belum dijelaskan — butuh singular value spectrum plots.
 
-2b. **(BARU) Bisakah SIGReg mengalahkan whitening transductive di in-domain fair comparison?** Whitening fit di kalimat eval sendiri memberi R@1 +9.9pp & Pearson 0.718 — lebih besar dari SIGReg +7.2pp, tapi protokolnya transductive (melihat korpus eval). Uji fair: SIGReg post-training PADA korpus target (unlabeled) vs whitening PADA korpus target. Ini baseline yang wajib dilawan untuk klaim "principled beats heuristic".
+2b. ~~Bisakah SIGReg mengalahkan whitening di in-domain fair comparison?~~ — **TERJAWAB: TIDAK (2026-06-10 sore, `sigreg_indomain.py` + `beir_eval.py`)**. In-domain fair (fit STS-B train): whitening R@1 0.818 ≥ SIGReg 0.811, Pearson 0.730 > 0.646. BEIR SciFact: SIGReg-wikitext -8.9pp (catastrophic forgetting; λ=0 lebih buruk: -11.8pp) sementara whitening aman di kedua rezim. **Thesis v4 FALSIFIED → Path B ditutup.** Lihat [log](log.md).
+
+### Benang baru pasca-falsifikasi v4 (2026-06-10) — kandidat riset dasar genuine
+
+7. **Apa yang sebenarnya membuat embedding "retrievable"?** Tiga fakta yang tidak konsisten dengan cerita "isotropi → retrieval" di literatur (Gao 2019, Ethayarajh 2019): (a) centering membuat cos_random ≈ 0.05 tapi retrieval nol; (b) SIGReg menaikkan retrieval sambil MENURUNKAN eff_rank; (c) whitening in-domain menaikkan retrieval besar. Hipotesis alternatif yang perlu diuji: yang penting bukan "isotropi" tapi penghapusan dominasi beberapa arah variansi tinggi yang shared antar kalimat (rogue dimensions, Timkey & van Schijndel 2021). Spectrum plots + per-direction ablation bisa menjawab ini.
+
+8. **Lossy vs invertible adaptation**: post-training (lossy, menyentuh bobot) merusak OOD secara permanen; transform post-hoc (invertible) aman. Di mana garis batasnya — bisakah adaptasi weight-space dibuat "provably information-preserving"? Dan kenapa SIGReg memitigasi catastrophic forgetting relatif pred-loss murni (0.076 vs 0.047 nDCG@10)?
 
 3. **Kenapa SIGReg loss TIDAK turun selama training?** Di run 9, sigreg ~0.075 flat dari step 0 sampai 1500 (di run λ=0, sigreg malah naik 0.21→0.25). Regularizer yang loss-nya stagnan tapi "berefek" perlu penjelasan mekanistik — apakah ia hanya menahan drift, atau gradient-nya didominasi komponen tertentu (scale/mean)?
 

@@ -1,0 +1,55 @@
+Caching STS-B train sentences ...
+Wrote 10536 unique sentences to C:\Users\neima\.cache\sigreg-post\stsb_train_sentences.json
+10536 unique STS-B train sentences
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 11252.36it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[center-stsb-train (post-hoc)] pearson=0.6384  R@1=0.7083  R@5=0.8712  MRR=0.7779
+[whiten-stsb-train (post-hoc)] pearson=0.7302  R@1=0.8182  R@5=0.9621  MRR=0.8805
+packed stream: 144,478 tokens (~17 steps/epoch)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 12113.12it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+step     0 | loss 0.1349 | pred 0.1102 | sigreg 0.2472
+step   100 | loss 0.1878 | pred 0.1767 | sigreg 0.1108
+step   200 | loss 0.1973 | pred 0.1891 | sigreg 0.0828
+step   300 | loss 0.1977 | pred 0.1896 | sigreg 0.0813
+step   400 | loss 0.1983 | pred 0.1903 | sigreg 0.0806
+step   500 | loss 0.1994 | pred 0.1915 | sigreg 0.0794
+step   600 | loss 0.1991 | pred 0.1912 | sigreg 0.0791
+step   700 | loss 0.1984 | pred 0.1908 | sigreg 0.0760
+step   800 | loss 0.1974 | pred 0.1897 | sigreg 0.0762
+step   900 | loss 0.1959 | pred 0.1884 | sigreg 0.0752
+step  1000 | loss 0.1952 | pred 0.1876 | sigreg 0.0762
+step  1100 | loss 0.1936 | pred 0.1861 | sigreg 0.0748
+step  1200 | loss 0.1935 | pred 0.1860 | sigreg 0.0753
+step  1300 | loss 0.1922 | pred 0.1849 | sigreg 0.0734
+step  1400 | loss 0.1924 | pred 0.1851 | sigreg 0.0731
+[sigreg-stsb-train] anisotropy cos_random=0.5738  eff_rank=0.0409  mean_norm=5.62
+[sigreg-stsb-train] STS-B Pearson: 0.6458  R@1: 0.8106  R@5: 0.9470  MRR: 0.8711
+
+--- summary ---
+Referensi: base R@1 0.7159 | SIGReg-wikitext 0.7879 | whiten-transductive(dev) 0.8144
+sigreg-stsb-train R@1: 0.8106  MRR: 0.8711  pearson: 0.6458

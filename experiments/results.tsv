@@ -12,3 +12,12 @@ nogit10	+0.0152	+0.1553	-0.0455	0.107056	9.0	keep	lam0 ABLATION + retrieval eval
 posthoc1	-0.0164	+0.7144	+0.0000	-	-	baseline	post-hoc CENTERING fit wikitext (no training) - R@1 -0.8pp meski cos_random 0.054: mean-shrinking hypothesis REFUTED
 posthoc2	-0.0747	+0.7487	+0.0605	-	-	baseline	post-hoc WHITENING fit wikitext (no training) - R@1 -2.7pp: whitening tidak transfer cross-domain
 posthoc3	+0.1265	+0.3169	+0.0101	-	-	baseline	post-hoc WHITENING fit STS-B TRANSDUCTIVE (no training) - R@1 +9.9pp Pearson 0.718: baseline kuat tapi protokol beda (lihat log 2026-06-10)
+seed1	-0.0103	+0.3363	-0.0314	0.182686	9.0	keep	multi-seed run 9 config, seed=1 - R@1 +6.1pp MRR +6.7pp
+seed2	-0.0049	+0.3785	-0.0282	0.182968	9.0	keep	multi-seed run 9 config, seed=2 - R@1 +6.4pp MRR +7.3pp
+seed3	-0.0092	+0.4273	-0.0245	0.181877	9.0	keep	multi-seed run 9 config, seed=3 - R@1 +6.8pp MRR +7.3pp; MULTI-SEED VERDICT (n=4 incl run 9): R@1 +6.6pp std 0.5pp, efek robust
+indom1	+0.0468	-	-	-	-	baseline	whiten fit STS-B TRAIN (inductive, posthoc) - R@1 0.8182 (+10.2pp) Pearson 0.730: whitening in-domain MENGALAHKAN SIGReg-wikitext
+indom2	+0.0542	-	-	-	-	keep	SIGReg post-train PADA STS-B train sentences (fair vs indom1) - R@1 0.8106 (+9.5pp) Pearson 0.646: SIGReg in-domain ~= whitening in-domain, TIDAK lebih baik
+beir1	-	-	-	-	-	baseline	SciFact nDCG@10: base 0.1649; whiten-wikitext 0.1871 (+2.2pp); whiten-scifact-corpus 0.3035 (+13.9pp)
+beir2	-	-	-	-	-	FALSIFIED	SciFact nDCG@10 SIGReg-wikitext ckpt: 0.0756 (-8.9pp, SETENGAH baseline) - klaim transfer MATI; +whiten-scifact on top hanya pulih 0.2193 vs 0.3035 -> kerusakan informasi permanen 8.4pp yang tak terpulihkan linear
+beir3	-	-	-	-	-	FALSIFIED	SciFact nDCG@10 lam0-wikitext ckpt: 0.0473 (lebih buruk dari SIGReg 0.0756) - kerusakan OOD = CATASTROPHIC FORGETTING dari continued training, bukan SIGReg-specific; SIGReg malah memitigasi sebagian
+seed42b	-0.0103	-	-	-	9.0	keep	repro run 9 seed 42 + save ckpt - R@1 +6.1pp (bukan +7.2pp): training bf16 non-deterministic, variance same-seed ~= variance antar-seed; n=5 efektif R@1 +6.5pp std 0.5pp

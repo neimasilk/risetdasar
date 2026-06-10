@@ -1,5 +1,7 @@
 # program.md — SIGReg-post autoresearch agent instructions (v4)
 
+> **⚠️ ARSIP — Path B DITUTUP (FALSIFIED) 2026-06-10.** Whitening post-hoc mendominasi semua rezim + catastrophic forgetting OOD (BEIR SciFact). Jangan lanjutkan loop ini. Lihat `wiki/thesis.md` (post-mortem) dan `wiki/log.md`. Infrastruktur (prepare/train/posthoc_baseline/beir_eval/sigreg_indomain) reusable untuk program berikutnya.
+
 _Thesis v4 (Path B): post-training SIGReg on pretrained BERT to attack Gao 2019 anisotropy._
 
 ## Konteks

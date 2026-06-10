@@ -447,3 +447,42 @@ Setelah 2 failures (baseline + run_fixed1 collapse), 4 runs sukses menghasilkan 
 **Status thesis v4: menguat.** Dua uji yang bisa membunuh thesis hari ini dua-duanya lolos. Klaim yang dipertajam: "SIGReg post-training menghasilkan perbaikan retrieval yang (1) kausal dari regularizer, (2) bukan artefak mean-shift, (3) transfer lintas domain — properti yang tidak dimiliki post-hoc whitening."
 
 **Prioritas berikutnya (revisi)**: (A) multi-seed run 9 (3-5 seed, retrieval eval cuma 264 query); (B) BEIR MSMARCO; (C) in-domain fair comparison vs transductive whitening; (D) scale WikiText-103; (E) mekanisme eff_rank-turun (spectrum plots).
+
+## [2026-06-10] eksperimen + VERDICT | Multi-seed, fair in-domain, BEIR SciFact -> thesis v4 FALSIFIED (strong form), Path B ditutup
+
+Kelanjutan sesi review pagi. Lima batch eksperimen, semua tercatat di `results.tsv` + `run_*.log`.
+
+**1. Multi-seed (seed 1/2/3 + 42 + repro-42)**: R@1 delta = +6.1/+6.4/+6.8/+7.2/+6.1pp -> **+6.5pp +- 0.5pp (n=5)**. Efek STS-B robust, bukan noise. Catatan: training bf16 TIDAK bitwise-deterministic — repro seed 42 memberi +6.1pp bukan +7.2pp; variance same-seed ~= variance antar-seed.
+
+**2. Fair in-domain comparison (open-question 2b)** — keduanya hanya lihat kalimat STS-B train, eval inductive di dev:
+
+| Metode (fit stsb-train) | R@1 | Pearson |
+|---|---|---|
+| whitening post-hoc | **0.8182 (+10.2pp)** | **0.730** |
+| SIGReg post-training | 0.8106 (+9.5pp) | 0.646 |
+
+**Whitening gratis >= SIGReg in-domain.** Klaim "principled beats heuristic" gugur di rezim in-domain.
+
+**3. BEIR SciFact (gold standard, domain shift genuine wikitext->saintifik)**:
+
+| Metode | nDCG@10 |
+|---|---|
+| baseline BERT mean-pool | 0.1649 |
+| whiten fit-wikitext (transfer) | 0.1871 (+2.2pp) |
+| whiten fit-korpus SciFact (in-domain) | **0.3035 (+13.9pp)** |
+| SIGReg-wikitext ckpt (transfer) | **0.0756 (-8.9pp)** |
+| lam0-wikitext ckpt (transfer) | 0.0473 (-11.8pp) |
+| SIGReg ckpt + whiten-scifact on top | 0.2193 (vs 0.3035) |
+
+**Klaim transfer MATI.** "Transfer" SIGReg wikitext->STS-B kemarin bukan transfer genuine — STS-B masih dekat distribusi wikitext. Pada domain shift nyata, post-training APA PUN di korpus sempit (dengan atau tanpa SIGReg) menghancurkan retrieval = **catastrophic forgetting biasa** (lam0 0.047 bahkan lebih buruk dari SIGReg 0.076 — SIGReg justru memitigasi sebagian). Whitening in-domain di atas ckpt SIGReg hanya pulih ke 0.219 vs 0.304 -> **kerusakan informasi permanen ~8.4pp yang tidak terpulihkan transform linear**. Insight kuncinya: whitening post-hoc itu linear invertible (tidak bisa membuang informasi, aman OOD); post-training itu lossy (mengubah bobot, tidak aman OOD).
+
+**VERDICT thesis v4: FALSIFIED dalam bentuk klaim publikasinya.** Whitening post-hoc mendominasi di semua rezim yang diuji: (a) in-domain — lebih baik DAN gratis; (b) cross-domain — aman, sementara post-training merusak. Yang tersisa dan tetap benar: gain STS-B kausal dari SIGReg (+6.5pp, bukan mean-shift, robust antar seed) — tapi "ada cara gratis yang lebih baik" membunuh nilai praktisnya.
+
+**Yang bernilai dari kuburan ini (negative result = deliverable per manifesto)**:
+1. Studi kehati-hatian yang defensible: "Distribution-matching post-training does not beat post-hoc whitening for text encoder anisotropy" — lengkap dengan ablation kausal, multi-seed, kontrol mean-shift, fair in-domain, OOD forgetting.
+2. Temuan metodologis: **cos_random didominasi komponen mean** (centering -> 0.05 tanpa efek retrieval) — metrik anisotropy yang dipakai luas ini menyesatkan.
+3. **Paradoks eff_rank tetap terbuka**: retrieval naik sementara eff_rank turun — cerita "isotropi -> retrieval" di literatur mungkin salah penjelasan. Ini benang riset dasar yang genuine.
+4. Prinsip lossy-vs-invertible adaptation: kapan adaptasi harus menyentuh bobot vs cukup post-hoc.
+5. SIGReg memitigasi catastrophic forgetting relatif terhadap pred-loss murni (0.076 vs 0.047) — kecil tapi tercatat.
+
+**PIVOT (kill-switch manifesto dieksekusi)**: Path B / thesis v4 DITUTUP sebagai negative result terdokumentasi. Sesi berikutnya: kembali ke seleksi paradigma manifesto bagian 4 (EBM, Hopfield, predictive coding, sparse coding, dst.) — dengan pelajaran: (a) selalu bandingkan vs baseline post-hoc termurah sejak hari pertama; (b) jangan percaya metrik proxy tunggal; (c) eval OOD sejak awal; (d) infrastruktur autoresearch (uv + prepare/train + results.tsv + checkpoint + BEIR eval) sudah teruji dan reusable.

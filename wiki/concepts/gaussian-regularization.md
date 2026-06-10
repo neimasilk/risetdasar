@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-23
-updated: 2026-04-23
+updated: 2026-06-10
 sources: [lewm]
 tags: [regularization, gaussian, sigreg, anti-collapse, distribution-matching, cramer-wold, jepa]
 ---
@@ -115,6 +115,15 @@ NF learn invertible map dari complex distribution ke Gaussian. SIGReg enforce Ga
 - **Template portable**: ide "proyeksi random + 1D test" adalah **modular**. Kita bisa adopt untuk text embedding dengan target distribusi yang berbeda.
 - **Arah serang**: "Beyond Gaussian" adalah research angle yang natural. Kalau LeWM stuck di low-intrinsic-dim environment karena Gaussian assumption, variant yang address ini bisa jadi kontribusi.
 - **Informasi-teoretik framework**: koneksi SIGReg ke rate-distortion, predictive information — belum ada. Bisa jadi paper teoretik sendiri.
+
+## Temuan empiris risetdasar (thesis v4, FALSIFIED 2026-06-10)
+
+SIGReg diuji sebagai **post-training regularizer** pada pretrained BERT (eksperimen run 1-10 + post-hoc, `experiments/results.tsv`; kronologi di [log](../log.md)):
+
+- **Bekerja sebagai dimaksud secara lokal**: gain retrieval STS-B kausal (+6.5pp ± 0.5 R@1, n=5 seed; ablation λ=0 → +0.0pp), bukan artefak mean-shift, stabil dengan stop-grad pada pred target.
+- **Tapi didominasi whitening post-hoc** di semua rezim: in-domain whitening gratis ≥ SIGReg; pada domain shift genuine (BEIR SciFact), post-training APA PUN di korpus sempit menghancurkan retrieval (catastrophic forgetting; λ=0 bahkan lebih buruk dari SIGReg) sementara whitening aman karena linear invertible.
+- **Anomali mekanistik** (pertanyaan terbuka #7-8 di [open-questions](../open-questions.md)): SIGReg menaikkan retrieval sambil MENURUNKAN effective rank — kontradiksi dengan narasi "isotropi → retrieval"; dan `cos_random` (metrik anisotropy standar) terbukti didominasi komponen mean.
+- **Lesson**: regularizer dengan jaminan asymptotic elegan tetap bisa kalah dari heuristik invertible yang murah pada use-case praktis; jaminan Cramér–Wold tidak melindungi dari forgetting di weight-space.
 
 ## Lihat juga
 

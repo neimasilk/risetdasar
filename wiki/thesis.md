@@ -2,7 +2,7 @@
 type: thesis
 created: 2026-04-23
 updated: 2026-06-10
-status: draft-4.1 (v4 tervalidasi prototype run 9; revisi 4.1 = sinkronisasi dengan temuan empiris + posisi manifesto + uji isolasi kausal)
+status: CLOSED-FALSIFIED v4.2 (2026-06-10 sore — whitening post-hoc mendominasi di semua rezim; Path B ditutup sebagai negative result; pivot ke manifesto §4)
 ---
 
 # Thesis kerja
@@ -17,18 +17,20 @@ _Updated setiap ingest/konsultasi/eksperimen yang menggoyang. North star untuk d
 
 **Contribution claim**: first application of provable distribution-matching regularizer (SIGReg from LeJEPA) to text encoder post-training. Demonstrates text anisotropy is solvable via principled method, not heuristic whitening (BERT-flow, SimCSE).
 
-## Status empiris (run 1-10 + post-hoc, per 2026-06-10)
+## Status empiris FINAL (2026-06-10 — lihat [log](log.md) entri terakhir untuk tabel lengkap)
 
-**Tervalidasi** (detail di [log](log.md) 2026-04-23 dan 2026-06-10, data di `experiments/results.tsv`):
-- **Run 9 (GODFATHER)**: λ=0.1, 1500 steps, WikiText-2 → cos_random 0.77→0.39, **R@1 +7.2pp, R@5 +6.4pp, MRR +7.5pp**, Pearson cost -0.01.
-- **Isolasi kausal (run 10, λ=0 + retrieval)**: continued-training tanpa SIGReg = **R@1 +0.0pp**. Gain retrieval murni dari SIGReg.
-- **Bukan artefak mean-shift (post-hoc test)**: centering menurunkan cos_random ke 0.05 tapi R@1 -0.8pp → cos_random rendah per se ≠ retrieval; SIGReg melakukan sesuatu yang lebih dari mean-shrinking.
-- **Transfer**: whitening fit-wikitext merusak STS-B retrieval (-2.7pp); SIGReg fit-wikitext memperbaikinya (+7.2pp). "Learned distribution-matching transfers; post-hoc whitening doesn't."
+**Yang tervalidasi dan tetap benar**:
+- Gain STS-B retrieval **kausal** dari SIGReg (λ=0 → +0.0pp R@1), **robust** (+6.5pp ± 0.5pp, n=5 seed/run), **bukan artefak mean-shift** (centering → cos_random 0.05 tapi R@1 -0.8pp).
 
-**Ancaman terbuka**:
-- **Whitening transductive** (fit di korpus eval) R@1 +9.9pp > SIGReg +7.2pp — protokol beda, tapi fair in-domain comparison wajib sebelum klaim publikasi.
-- **eff_rank turun** (0.067→0.040) padahal target N(0,σ²I) — mekanisme belum dipahami (spectrum plots pending).
-- Single seed, 264 query (~2.6σ); BEIR & scale belum.
+**Yang memfalsifikasi klaim publikasi**:
+1. **In-domain**: whitening post-hoc gratis ≥ SIGReg (STS-B-train fit: R@1 0.818 vs 0.811; Pearson 0.730 vs 0.646).
+2. **Domain shift genuine (BEIR SciFact)**: SIGReg-wikitext **-8.9pp** nDCG@10 (0.076 vs base 0.165); λ=0 lebih buruk lagi (0.047) → **catastrophic forgetting dari continued training apa pun**, dan kerusakannya permanen (whitening on top hanya pulih 0.219 vs 0.304 baseline+whitening). Whitening post-hoc aman di rezim yang sama (+2.2pp transfer, +13.9pp in-domain) karena linear invertible.
+
+**Kesimpulan**: "principled distribution-matching post-training" didominasi whitening post-hoc di SEMUA rezim yang diuji. Thesis ditutup jujur sebagai negative result (deliverable per manifesto).
+
+**Benang riset dasar yang lahir dari kuburan ini** (di [open-questions](open-questions.md)):
+- **Paradoks eff_rank**: retrieval naik sementara eff_rank turun, dan cos_random terbukti didominasi komponen mean — penjelasan "isotropi → retrieval" di literatur kemungkinan salah atribusi. Pertanyaan: apa sebenarnya yang membuat embedding "retrievable"?
+- **Lossy vs invertible adaptation**: kapan adaptasi representasi boleh menyentuh bobot, dan kenapa SIGReg memitigasi forgetting relatif pred-loss murni (0.076 vs 0.047)?
 
 ## Why pivot from v3 (from-scratch)
 
@@ -152,7 +154,7 @@ Jujur per [manifesto](manifesto.md) §9.3: thesis v4 **melanggar dua prinsip sel
 Posisi yang diambil (bisa direvisi):
 - v4 **bukan bet paradigma** manifesto — v4 adalah **deliverable jangka-pendek** di horizon "1-2 tahun: arXiv note empiris defensible" (§5 tabel), sekaligus **kalibrasi pipeline autoresearch** + validasi bahwa alat dari paradigma non-transformer (SIGReg/distribution-matching dari lineage EBM→JEPA→LeJEPA) membawa nilai nyata di luar vision. Yang diuji bukan "transformer lebih baik", melainkan "regularizer principled dari kubu LeCun menyelesaikan masalah yang komunitas transformer tambal dengan heuristik (BERT-flow, whitening)".
 - Bet paradigma manifesto (§4: EBM, Hopfield, predictive coding, JEPA murni, dst.) **tetap open** dan tidak tergantikan oleh v4. Kalau v4 selesai sebagai arXiv note, kembali ke seleksi paradigma §4.
-- Kill-switch lokal untuk v4: kalau uji isolasi kausal / baseline post-hoc menunjukkan efek SIGReg bisa ditiru centering gratis, v4 ditutup jujur sebagai negative result dan pindah ke bet §4. **Hasil uji (2026-06-10): dua-duanya LOLOS** — λ=0 memberi nol gain retrieval, centering gratis tidak meniru efeknya. v4 lanjut, dengan baseline transductive-whitening sebagai lawan berikutnya.
+- Kill-switch lokal untuk v4: kalau efek SIGReg bisa ditiru/dikalahkan metode post-hoc gratis, v4 ditutup jujur sebagai negative result dan pindah ke bet §4. **Hasil (2026-06-10 pagi)**: uji centering + isolasi kausal LOLOS. **Hasil (2026-06-10 sore)**: fair in-domain comparison + BEIR SciFact → whitening mendominasi semua rezim. **KILL-SWITCH DIEKSEKUSI — v4 ditutup, kembali ke bet §4.** Pelajaran untuk bet berikutnya: bandingkan vs baseline post-hoc termurah sejak hari pertama; eval OOD sejak awal; jangan percaya satu metrik proxy.
 
 ## Riwayat revisi
 
@@ -160,4 +162,5 @@ Posisi yang diambil (bisa direvisi):
 - **v3 (2026-04-23 late)**: from-scratch LeJEPA-Text = "data2vec minus heuristics plus SIGReg". Post-DeepSeek consult.
 - **v4 (2026-04-23)**: **PIVOT**. Post-training Spherical-SIGReg on pretrained base per Gemini Q7. Avoid Beta-CF derivation via Euclidean training. Pool-level SIGReg. Large-early-λ schedule. Attack Gao 2019 anisotropy directly. More compute-feasible + theoretically stronger contribution.
 - **v4 validated (2026-04-23, run 1-9)**: prototype works; beberapa pilihan desain v4 terbantah empiris (lihat coretan ~~...~~ di atas): token-level OK, λ=0.1 konstan, stop-grad pada pred target perlu.
-- **v4.1 (2026-06-10, this)**: sinkronisasi dokumen dengan realita empiris; tambah seksi "Posisi terhadap manifesto"; uji isolasi kausal (run 10) + baseline post-hoc LOLOS — klaim dipertajam jadi "kausal, bukan artefak mean-shift, transfer lintas domain"; komitmen baru #5 (post-hoc-baseline discipline); ancaman baru: transductive whitening.
+- **v4.1 (2026-06-10 pagi)**: sinkronisasi dokumen dengan realita empiris; tambah seksi "Posisi terhadap manifesto"; uji isolasi kausal (run 10) + baseline post-hoc LOLOS — klaim dipertajam jadi "kausal, bukan artefak mean-shift, transfer lintas domain"; komitmen baru #5 (post-hoc-baseline discipline); ancaman baru: transductive whitening.
+- **v4.2 (2026-06-10 sore, FINAL — CLOSED)**: multi-seed konfirmasi efek STS-B (+6.5pp ± 0.5); TAPI fair in-domain → whitening gratis ≥ SIGReg, dan BEIR SciFact → klaim transfer mati (catastrophic forgetting dari post-training apa pun; whitening aman karena invertible). **Thesis FALSIFIED dalam bentuk publikasinya; Path B ditutup sebagai negative result terdokumentasi. Pivot ke manifesto §4.** Benang lanjutan: paradoks eff_rank (apa yang sebenarnya membuat embedding retrievable?) + prinsip lossy-vs-invertible adaptation.
