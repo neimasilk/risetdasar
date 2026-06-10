@@ -18,16 +18,13 @@ Dokumen handoff untuk pick-up sesi berikutnya. Baca ini dulu sebelum apapun. Kon
 
 Infrastruktur yang tetap hidup: pipeline autoresearch teruji (uv, prepare/train, checkpoint via `cfg.save_path`, `posthoc_baseline.py`, `beir_eval.py` SciFact, `sigreg_indomain.py`), semua data di `results.tsv` + `run_*.log` (committed).
 
-**Hasil kunci (run_retrieval, λ=0.1):**
+**Hasil kunci run 9 (arsip — angka ini NYATA tapi konteksnya sudah difalsifikasi: whitening gratis mencapai/melampaui ini in-domain, dan recipe ini merusak OOD):**
 
 | Metric | Baseline BERT | After SIGReg | Δ |
 |---|---|---|---|
-| cos_random (anisotropy) | 0.77 | **0.39** | **-0.38 (-49%)** |
-| Recall@1 | 0.716 | **0.788** | **+0.072 (+10%)** |
-| Recall@5 | 0.864 | **0.928** | **+0.064 (+7.4%)** |
-| MRR | 0.778 | **0.853** | **+0.075 (+9.6%)** |
+| cos_random (anisotropy) | 0.77 | 0.39 | -0.38 (catatan: metrik ini didominasi komponen mean) |
+| Recall@1 | 0.716 | 0.788 | +0.072 (multi-seed: +6.5pp ± 0.5) |
 | STS-B Pearson | 0.592 | 0.582 | -0.010 |
-| val_loss | - | 0.183 | (healthy, not collapsed) |
 | VRAM / time | - | 9GB / 5 min | (fits RTX 4080) |
 
 ---
@@ -54,30 +51,35 @@ D:\documents\risetdasar\
 │       ├── data2vec.pdf        (closest prior)
 │       └── lcm.pdf             (NOT ingested, backlog)
 ├── wiki/                      ← knowledge base LLM-maintained
+│   ├── manifesto.md           ← KONSTITUSI proyek (prinsip seleksi paradigma §4-5, kill-switch)
 │   ├── index.md               ← katalog
-│   ├── thesis.md              ← v4 (post-DeepSeek+Gemini triangulation)
-│   ├── log.md                 ← kronologi lengkap
-│   ├── open-questions.md
+│   ├── thesis.md              ← v4.2 CLOSED-FALSIFIED (post-mortem + posisi manifesto)
+│   ├── log.md                 ← kronologi lengkap (2 entri 2026-06-10 = cerita falsifikasi)
+│   ├── open-questions.md      ← #7-8 = benang hidup pasca-v4
 │   ├── sources/ (7 paper sources)
-│   ├── concepts/ (16 concept pages)
+│   ├── concepts/ (16 concept pages; gaussian-regularization.md punya post-mortem SIGReg)
 │   └── entities/ (10 entity pages)
 ├── consultations/             ← AI triangulation results
 │   ├── consult.py             (DeepSeek API wrapper)
 │   ├── prompts/001-..., 002-...
 │   └── 3 saved consultation transcripts (DeepSeek ×2, Gemini ×1)
-└── experiments/               ← AUTORESEARCH — Path B prototype
+└── experiments/               ← AUTORESEARCH — Path B (ARSIP, falsified; infra reusable)
     ├── README.md
-    ├── program.md             (agent instructions Karpathy-style)
+    ├── program.md             (agent instructions — header ⚠️ ARSIP)
     ├── pyproject.toml         (deps, uses PyTorch cu124 wheel)
-    ├── prepare.py             (IMMUTABLE — data + tokenizer + eval)
-    ├── train.py               (AGENT EDITS — model + SIGReg + loop)
-    ├── results.tsv            (9 experiments logged)
-    ├── run_*.log              (raw experiment logs)
+    ├── prepare.py             (IMMUTABLE — data + tokenizer + eval STS-B/retrieval)
+    ├── train.py               (default = config run 9; cfg.save_path utk checkpoint; seed fix di main())
+    ├── posthoc_baseline.py    (centering/whitening baselines — uji mean-shift)
+    ├── sigreg_indomain.py     (fair in-domain: SIGReg vs whitening, fit STS-B train)
+    ├── beir_eval.py           (BEIR SciFact nDCG@10; download via curl, BUKAN HF datasets)
+    ├── results.tsv            (19 baris: run 1-10, posthoc, multi-seed, indomain, beir — committed)
+    ├── run_*.log              (semua log eksperimen — committed)
+    ├── runs/                  (checkpoints .pt: run9_repro_seed42, lam0_seed42 — gitignored, ada di disk)
     └── .venv/                 (uv-managed env)
 ```
 
 ### Cache (di luar repo)
-- Data: `C:\Users\neima\.cache\sigreg-post\` (2.4M train tokens + 262K val + STS-B JSON)
+- Data: `C:\Users\neima\.cache\sigreg-post\` (wikitext bins + stsb_dev.json + stsb_train_sentences.json + scifact.zip + scifact_corpus/queries.json)
 - HF: `C:\Users\neima\.cache\huggingface\` (BERT weights + datasets)
 - Memory Claude: `C:\Users\neima\.claude\projects\D--documents-risetdasar\memory\`
 
@@ -89,7 +91,8 @@ D:\documents\risetdasar\
 - **v1**: "Text-JEPA exploration" (pre-consultation, vague).
 - **v2**: "LeJEPA-Text from scratch pretraining" — ambisius, compute-prohibitive di RTX 4080.
 - **v3**: "data2vec minus heuristics plus SIGReg" from-scratch. DeepSeek + Gemini warn fatal flaw (unstable target dynamics).
-- **v4**: **PIVOT** → post-training SIGReg on pretrained BERT. Attack Gao 2019 Representation Degeneration. Compute-feasible. **Working prototype ✅.**
+- **v4**: **PIVOT** → post-training SIGReg on pretrained BERT. Attack Gao 2019 Representation Degeneration. Compute-feasible. Working prototype ✅ (2026-04-23).
+- **v4.1-4.2 (2026-06-10)**: uji kill bertingkat → **FALSIFIED & CLOSED**. Whitening post-hoc mendominasi semua rezim + catastrophic forgetting OOD. Lihat §1.
 
 ### AI triangulation penting
 Dua AI konsultan memberi critique berbeda:
@@ -100,17 +103,26 @@ Dua AI konsultan memberi critique berbeda:
 ### Technical bugs discovered & fixed
 1. **HF `wikitext-103-v1` segfault di Windows** — workaround: gunakan `wikitext-2-v1` (2.4M tokens cukup untuk feasibility).
 2. **HF `load_dataset` crashes when encoder on GPU** — workaround: pre-cache STS-B ke JSON via prepare.py.
-3. **SIGReg per-direction normalization toothless** — must use raw projections (tidak di-center/scale).
-4. **SIGReg `*N` scaling = batch-dependent loss** — must drop untuk loss yang clean.
-5. **⚠️ CRITICAL: Target encoder in `torch.no_grad()` block kills SIGReg gradient entirely** — fix: compute target WITH grad, `.detach()` ONLY untuk pred loss. Ini yang sempat membuat SIGReg tidak berfungsi sama sekali selama 3 runs.
+3. **HF `datasets` segfault juga untuk BeIR/scifact, dan `urllib` ikut segfault (2026-06-10)** — workaround yang bekerja: download via `curl` ke file, parse zip manual (lihat `beir_eval.py`).
+4. **SIGReg per-direction normalization toothless** — must use raw projections (tidak di-center/scale).
+5. **SIGReg `*N` scaling = batch-dependent loss** — must drop untuk loss yang clean.
+6. **⚠️ CRITICAL: Target encoder in `torch.no_grad()` block kills SIGReg gradient entirely** — fix: compute target WITH grad, `.detach()` ONLY untuk pred loss. Ini yang sempat membuat SIGReg tidak berfungsi sama sekali selama 3 runs.
+7. **Seeding bug**: `torch.manual_seed` hanya di import-time → `train.cfg.seed = X` tidak efektif. Fixed: re-seed di awal `main()` (2026-06-10).
+8. **bf16 training non-deterministic** — same-seed rerun memberi hasil beda (R@1 +7.2 vs +6.1pp); same-seed variance ≈ antar-seed variance. Selalu multi-seed untuk klaim delta kecil.
 
-### Path B invariants (jangan refactor away!)
+### Path B invariants (ARSIP — relevan hanya kalau seseorang me-revisit recipe ini)
 - **Stop-grad on PRED LOSS TARGET** (via `.detach()` saat compute loss_pred) — NECESSARY untuk prevent shortcut collapse.
 - **Target encoder forward WITH grad** — SIGReg gradient must flow.
 - **Symmetric encoder** (same weights online + target) — no EMA.
 - **Single-layer target** (last hidden) — bukan layer-averaged.
 - **SIGReg raw projections** — tidak ada per-direction normalization.
 - **λ=0.1 sweet spot** — higher saturates, lower insufficient.
+
+### Disiplin metodologi untuk bet BERIKUTNYA (pelajaran termahal v4)
+1. **Baseline post-hoc termurah sejak hari PERTAMA** — v4 hidup 7 minggu sebelum dibandingkan dengan whitening gratis yang ternyata menang.
+2. **Eval OOD sejak awal** — gain in-domain bisa menyembunyikan kerusakan katastrofik di luar domain.
+3. **Jangan percaya satu metrik proxy** — cos_random "membaik" 49% padahal didominasi komponen mean.
+4. **Ablation harus pakai metrik LENGKAP yang sama** — run 8 (λ=0) tanpa retrieval eval menunda isolasi kausal 7 minggu.
 
 ---
 
@@ -137,34 +149,11 @@ Status legenda: `collapsed` = total failure; `keep` = retained config; `discard`
 
 ---
 
-## 5. Publication gaps (what's missing for EMNLP/ICLR)
+## 5. ~~Publication gaps untuk klaim positif v4~~ (MOOT — thesis falsified)
 
-Urut prioritas:
+Gap analysis lama (BEIR MSMARCO target ≥44.0, scale, multi-base, GLUE probe, longer training) tidak relevan lagi — tidak ada klaim positif yang mau dipublikasikan. Jejaknya ada di git history commit `e0fc003`.
 
-**A. BEIR MSMARCO evaluation** — STS-B Recall@K adalah proxy, bukan gold standard. Real claim butuh MSMARCO nDCG@10, ≥44.0 target. `beir` library + `bert-base-uncased` dev eval ~30 min run.
-
-**B. Baseline comparison** — ~~implement post-hoc whitening~~ SEBAGIAN SELESAI (2026-06-10, `posthoc_baseline.py`): cross-domain whitening kalah telak dari SIGReg (-2.7pp vs +7.2pp). SISA: fair in-domain comparison vs transductive whitening (yang memberi +9.9pp dengan akses korpus eval) — lihat open-questions 2b.
-
-**C. Scale**:
-- WikiText-2 (2.4M tokens) → WikiText-103 (100M) or BookCorpus. 
-- 1500 steps → 5000-10000 steps.
-- Test: does effect grow, shrink, or plateau?
-- WikiText-103 HF segfault di Windows — need manual download or streaming workaround.
-
-**D. Multi-base validation**:
-- `distilbert-base-uncased` (66M params, faster)
-- `roberta-base` (125M)
-- `answerdotai/ModernBERT-base` (150M, SOTA 2024)
-- Test: does recipe generalize?
-
-**E. Singular value spectrum plots** (Gemini Q6 requirement for "undeniable"):
-- Plot singular values of embedding covariance matrix at step 0, 500, 1000, 1500.
-- Show anisotropy reduction visually — before: steep drop-off; after: more uniform.
-- Log with matplotlib, save PNG.
-
-**F. GLUE classification** — STS-B alone insufficient; need MNLI / SST-2 / QQP linear probe accuracy. Possibly all with/without SIGReg to show classification tradeoff characterization.
-
-**G. Longer training stability** — does training remain stable at 10k+ steps? Monitor SIGReg saturation.
+Yang menggantikan: kalau menulis **arXiv note negative-result** (Opsi 2 di §6), bahan yang SUDAH lengkap: ablation kausal λ=0 (run 8/10), multi-seed n=5, kontrol mean-shift (centering), fair in-domain comparison, BEIR SciFact OOD + diagnostik unrecoverability. Bahan opsional penguat: spectrum plots (overlap dengan open-questions #7), 1 base model tambahan (distilbert) untuk menunjukkan bukan keanehan BERT-base.
 
 ---
 
@@ -209,8 +198,9 @@ train.main()
 
 ### Issues
 - Windows defender may flag `uv` first time — allow.
-- `datasets` library segfaults on wikitext-103 — workaround in prepare.py uses wikitext-2.
+- `datasets` library segfaults on wikitext-103 DAN BeIR/scifact; `urllib` juga segfault — pakai `curl` + parse manual (lihat beir_eval.py).
 - HF cache symlink warning on Windows — ignore (works fine).
+- `uv run train.py` default = config run 9; set `train.cfg.save_path` untuk simpan checkpoint encoder.
 - `torch.autocast` with bf16 works on RTX 4080 — ~2-3x speedup vs fp32.
 - Peak VRAM ~9GB with batch 32 seq 256 (with grad on target). Fits 16GB.
 - Without grad on target (run_stopgrad): peak ~3GB (half).
