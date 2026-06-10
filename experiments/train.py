@@ -1,16 +1,21 @@
 """
 train.py — SIGReg post-training on pretrained BERT. Thesis v4 (Path B).
 
-Design (per triangulation of DeepSeek + Gemini consultations):
+Design EMPIRIS (post run 1-9, 2026-04-23 — lihat HANDOFF.md "Path B invariants"):
 - Start from pretrained `bert-base-uncased` (not from scratch).
-- Post-train on WikiText-103 with:
+- Post-train on WikiText-2 (103 segfaults di Windows; lihat prepare.py) dengan:
   * Multi-block span masking (I-JEPA style)
   * L_pred = Smooth L1 at masked positions (target = full-input encoded; online = masked-input encoded)
-  * L_sigreg = SIGReg on POOLED mean representation (single (B, D) per batch, NOT per token)
-  * λ schedule: 0.5 → 0.05 cosine decay over first 10% steps (large-early-λ rescue per Gemini)
-  * Fully symmetric encoder (same weights, NO EMA, NO stop-grad)
-  * Euclidean space (NO L2-norm during training — avoid Gemini's "spherical SIGReg impossibility")
+  * L_sigreg = SIGReg TOKEN-LEVEL pada target_hidden (Gemini's Zipfian warning terbukti false empiris)
+  * λ = 0.1 KONSTAN (sweet spot run 7/9; schedule 0.5→0.05 awal menyebabkan collapse di run 1-2)
+  * Symmetric encoder weights, NO EMA — TAPI stop-grad (.detach()) HANYA pada target pred loss.
+    JANGAN bungkus target forward dengan torch.no_grad() — itu memblokir gradient SIGReg total
+    (bug yang membuat run 3-5 gagal terdeteksi).
+  * SIGReg raw projections — TANPA per-direction normalization (normalisasi = toothless, run 1-2)
+  * Euclidean space (NO L2-norm during training)
   * Predictor: small 2-layer MLP on encoder output
+
+Default Config = config run 9 "GODFATHER" (results.tsv) — `uv run train.py` mereproduksi run itu.
 
 Agent edits THIS file. See program.md for exploration priorities.
 """
@@ -39,21 +44,21 @@ class Config:
     # predictor
     predictor_hidden: int = 512
     predictor_depth: int = 2
-    # loss
-    lambda_start: float = 0.5         # large early lambda for stability (per Gemini Q2)
-    lambda_end: float = 0.05          # stable lambda after schedule
-    lambda_decay_frac: float = 0.1    # fraction of steps over which to decay lambda
+    # loss — λ=0.1 konstan = sweet spot empiris (run 7/9); schedule besar-awal collapse (run 1-2)
+    lambda_start: float = 0.1
+    lambda_end: float = 0.1
+    lambda_decay_frac: float = 0.0
     sigreg_num_slices: int = 256
     sigreg_int_points: int = 17
     sigreg_target: str = "gaussian"   # "gaussian" for N(0, sigma^2 * I) matching
-    # training
-    batch_size: int = 16
+    # training — default = config run 9 GODFATHER (batch 32, 1500 steps, ~5 min RTX 4080)
+    batch_size: int = 32
     seq_len: int = 256
     lr: float = 1e-5                  # small LR — we're post-training pretrained weights
     warmup_steps: int = 200
-    max_steps: int = 5000             # ~1.5h on RTX 4080 default; agent can bump
+    max_steps: int = 1500
     eval_every: int = 500
-    budget_seconds: int = 5400        # 90-minute hard cap
+    budget_seconds: int = 1800        # 30-minute hard cap
     grad_clip: float = 1.0
     weight_decay: float = 0.01
     # system

@@ -1,12 +1,19 @@
-# Handoff — risetdasar (per 2026-04-23 pkl 14:30)
+# Handoff — risetdasar (per 2026-06-10)
 
-Dokumen handoff untuk pick-up sesi berikutnya. Baca ini dulu sebelum apapun.
+Dokumen handoff untuk pick-up sesi berikutnya. Baca ini dulu sebelum apapun. Konstitusi proyek: `wiki/manifesto.md` (posisi thesis v4 relatif manifesto: lihat seksi "Posisi terhadap manifesto" di `wiki/thesis.md`).
 
 ---
 
 ## 1. State saat ini — TL;DR
 
-**Thesis v4 (Path B) prototype sukses.** Post-training SIGReg pada `bert-base-uncased` di WikiText-2 → retrieval Recall@1 meningkat +10% relatif dengan biaya STS-B Pearson -0.01. Core claim thesis divalidasi di single session (~3 jam RTX 4080).
+**Thesis v4 (Path B) prototype sukses DAN lolos dua uji kill (2026-06-10).** Post-training SIGReg pada `bert-base-uncased` di WikiText-2 → retrieval Recall@1 +7.2pp (+10% relatif) dengan biaya STS-B Pearson -0.01.
+
+**Update review 2026-06-10** (detail di `wiki/log.md` entri terakhir):
+1. **Isolasi kausal CONFIRMED (run 10)**: λ=0 + retrieval eval → R@1 **+0.0pp**. Gain retrieval murni dari SIGReg, bukan continued-training.
+2. **Bukan artefak mean-shift (`posthoc_baseline.py`)**: post-hoc centering menurunkan cos_random ke 0.05 tapi R@1 -0.8pp. Whitening fit-wikitext malah -2.7pp. SIGReg satu-satunya yang transfer (+7.2pp).
+3. **Ancaman baru**: whitening TRANSDUCTIVE (fit di kalimat eval) R@1 +9.9pp, Pearson 0.718 — protokol beda, tapi wajib dilawan in-domain sebelum klaim publikasi.
+4. **Catatan metodologis**: cos_random didominasi komponen mean (centering → 0.05); jangan dipakai sebagai bukti tunggal isotropi. Paradoks eff_rank-turun masih belum dijelaskan.
+5. Wiki/program.md/docstring disinkronkan dengan realita empiris; default `train.py` = config run 9 (jadi `uv run train.py` mereproduksi GODFATHER); `results.tsv` + `run_*.log` + `uv.lock` sekarang di-commit.
 
 **Hasil kunci (run_retrieval, λ=0.1):**
 
@@ -117,8 +124,10 @@ Status legenda: `collapsed` = total failure; `keep` = retained config; `discard`
 | 5 | discard | +0.02 | -0.02 | token-level SIGReg — same (bug still) |
 | 6 | keep | -0.015 | **+0.347** | λ=0.5 + gradient fix — anisotropy REDUCED 0.77→0.42 |
 | 7 | keep | -0.012 | **+0.375** | λ=0.1 — cos 0.77→0.39 sweet spot |
-| 8 | keep | +0.013 | +0.152 | λ=0 ABLATION — confirms SIGReg load-bearing |
+| 8 | keep | +0.013 | +0.152 | λ=0 ABLATION — confirms SIGReg load-bearing (anisotropy; TANPA retrieval eval) |
 | 9 | **GODFATHER** | -0.010 | **+0.374** | λ=0.1 + retrieval eval — R@1 +7.2pp, R@5 +6.4pp, MRR +7.5pp |
+| 10 | keep | +0.015 | +0.155 | λ=0 + retrieval eval (2026-06-10) — R@1 +0.0pp: isolasi kausal run 9 CONFIRMED |
+| ph1-3 | baseline | - | - | post-hoc centering/whitening (`posthoc_baseline.py`, 2026-06-10) — centering R@1 -0.8pp, whiten-wikitext -2.7pp, whiten-transductive +9.9pp |
 
 ---
 
@@ -128,7 +137,7 @@ Urut prioritas:
 
 **A. BEIR MSMARCO evaluation** — STS-B Recall@K adalah proxy, bukan gold standard. Real claim butuh MSMARCO nDCG@10, ≥44.0 target. `beir` library + `bert-base-uncased` dev eval ~30 min run.
 
-**B. Baseline comparison** — implement post-hoc whitening (SimCSE paper, BERT-flow) di encoder baseline. Compare vs SIGReg. Clean differentiation claim: "Principled distribution-matching beats ad-hoc whitening."
+**B. Baseline comparison** — ~~implement post-hoc whitening~~ SEBAGIAN SELESAI (2026-06-10, `posthoc_baseline.py`): cross-domain whitening kalah telak dari SIGReg (-2.7pp vs +7.2pp). SISA: fair in-domain comparison vs transductive whitening (yang memberi +9.9pp dengan akses korpus eval) — lihat open-questions 2b.
 
 **C. Scale**:
 - WikiText-2 (2.4M tokens) → WikiText-103 (100M) or BookCorpus. 
@@ -153,25 +162,24 @@ Urut prioritas:
 
 ---
 
-## 6. Rekomendasi sesi besok (A → B → C)
+## 6. Rekomendasi sesi berikutnya (re-prioritized 2026-06-10)
 
-**Opsi 1 (recommended)**: BEIR eval first.
-- Implement `experiments/beir_eval.py` using `beir` library or raw MSMARCO dev.
-- Rerun best config (λ=0.1, 1500 steps) + eval.
-- Expected: nDCG@10 improvement mirip STS-B retrieval (+7-10%).
-- Publishable claim solidified.
+~~Opsi 2 lama (whitening baseline)~~ — SUDAH dikerjakan 2026-06-10 (`posthoc_baseline.py`), lihat §1.
 
-**Opsi 2**: SimCSE whitening baseline.
-- Implement post-hoc whitening (compute train-set covariance, apply transform).
-- Compare SIGReg vs whitening on same base model + same eval.
-- Expected: SIGReg ≥ whitening atau comparable. Kalau menang → clean differentiation.
+**Opsi 1 (recommended)**: Multi-seed run 9.
+- 3-5 seed pada config default `train.py` (= run 9). Retrieval eval hanya 264 query; +7.2pp ≈ 2.6σ single-seed.
+- Murah (~5 menit/run), menjawab kekhawatiran statistik paling dasar.
 
-**Opsi 3**: Scale data + steps.
-- Fix WikiText-103 HF segfault OR manual download raw text.
-- Run 5000 steps.
-- Measure effect stability.
+**Opsi 2**: BEIR MSMARCO gold-standard eval.
+- Implement `experiments/beir_eval.py`; rerun best config + eval nDCG@10.
 
-Sisanya (D-G) bisa dilakukan paralel atau nanti.
+**Opsi 3**: Fair in-domain comparison vs transductive whitening (open-question 2b).
+- SIGReg post-training pada korpus target (unlabeled STS-B / korpus BEIR) vs whitening fit korpus yang sama.
+- Ini baseline yang sekarang paling mengancam klaim publikasi.
+
+**Opsi 4**: Scale (WikiText-103 manual download, 5000+ steps) + spectrum plots untuk paradoks eff_rank.
+
+Sisanya (multi-base, GLUE probe, stability) menyusul.
 
 ---
 
@@ -225,4 +233,4 @@ train.main()
 
 ## 9. Handoff prompt (satu paragraf)
 
-> Saya lanjutkan proyek "risetdasar" — eksplorasi ML riset dasar non-LLM inspired Karpathy+LeCun. Thesis v4 ("SIGReg post-training on pretrained BERT" untuk attack text anisotropy) sudah divalidasi di session sebelumnya: anisotropy turun dari 0.77→0.39, STS-B retrieval Recall@1 naik +7.2pp, MRR +7.5pp, dengan STS-B Pearson cost hanya -0.01. Baca `D:\documents\risetdasar\HANDOFF.md` dulu untuk state lengkap, lalu `wiki/thesis.md` v4 untuk thesis sekarang, `wiki/log.md` untuk kronologi experiments (9 runs tercatat di `experiments/results.tsv`). Pipeline otonom Karpathy-style siap di `experiments/` (uv + `bert-base-uncased` + WikiText-2, sudah bekerja, batch 32 seq 256 ~5 min per run di RTX 4080). Prioritas lanjutan menurut gap analysis: (A) BEIR MSMARCO gold-standard retrieval eval, (B) baseline comparison vs SimCSE whitening, (C) scale ke WikiText-103 + longer steps. Saya rekomendasikan mulai dari A. Kritical design invariants yang harus dipreserve: stop-gradient HANYA pada pred loss target (`.detach()` di `target_masked`), target encoder forward tanpa `torch.no_grad()` (kalau pakai no_grad, SIGReg gradient block total — bug yang sempat menyebabkan 3 runs gagal detect), λ=0.1 sweet spot, raw projections di SIGReg (tidak per-direction normalization). DeepSeek API key tersedia di `raw/.env.txt` untuk konsultasi lanjutan via `consultations/consult.py`; Playwright buat Gemini Pro kalau dibutuhkan triangulasi.
+> Saya lanjutkan proyek "risetdasar" — eksplorasi ML riset dasar non-LLM inspired Karpathy+LeCun (konstitusi: `wiki/manifesto.md`). Thesis v4 ("SIGReg post-training on pretrained BERT" untuk attack text anisotropy) tervalidasi DAN lolos dua uji kill di review 2026-06-10: (1) isolasi kausal — run 10 (λ=0 + retrieval eval) memberi R@1 +0.0pp vs SIGReg +7.2pp, jadi gain murni dari SIGReg; (2) bukan artefak mean-shift — post-hoc centering menurunkan cos_random ke 0.05 tapi R@1 -0.8pp, dan whitening fit-wikitext malah -2.7pp (SIGReg satu-satunya yang transfer lintas domain). Ancaman baru: whitening transductive (fit kalimat eval) R@1 +9.9pp — wajib dilawan in-domain sebelum klaim publikasi. Baca `D:\documents\risetdasar\HANDOFF.md` dulu untuk state lengkap, lalu `wiki/thesis.md` (v4.1) dan `wiki/log.md` entri 2026-06-10; data di `experiments/results.tsv` (10 run + 3 post-hoc, sekarang di-commit). `uv run train.py` default = config run 9 GODFATHER (~5 menit RTX 4080). Prioritas: (A) multi-seed run 9 (eval cuma 264 query, single seed ~2.6σ), (B) BEIR MSMARCO, (C) fair in-domain comparison vs transductive whitening, (D) scale WikiText-103 + spectrum plots untuk paradoks eff_rank-turun. Invariants yang harus dipreserve: stop-gradient HANYA pada pred loss target (`.detach()` di `target_masked`), target encoder forward TANPA `torch.no_grad()` (no_grad memblokir gradient SIGReg total), λ=0.1 konstan, raw projections di SIGReg (tanpa per-direction normalization). cos_random jangan dipakai sebagai bukti tunggal isotropi (didominasi komponen mean). DeepSeek API key di `raw/.env.txt` via `consultations/consult.py`; Playwright buat Gemini Pro kalau perlu triangulasi.

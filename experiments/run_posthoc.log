@@ -1,0 +1,41 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 12493.51it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Computing wikitext stats embeddings ...
+  Z_wiki: (4096, 768)
+Computing STS-B stats embeddings ...
+  Z_stsb: (3000, 768)
+[wikitext/identity] pearson=0.5916  R@1=0.7159  R@5=0.8636  MRR=0.7782  cos_random=0.7679  eff_rank=0.0669
+[wikitext/center  ] pearson=0.5752  R@1=0.7083  R@5=0.8674  MRR=0.7744  cos_random=0.0535  eff_rank=0.0669
+[wikitext/whiten  ] pearson=0.5169  R@1=0.6894  R@5=0.8333  MRR=0.7544  cos_random=0.0192  eff_rank=0.1274
+[stsb    /center  ] pearson=0.6412  R@1=0.7083  R@5=0.8712  MRR=0.7787  cos_random=0.5602  eff_rank=0.0669
+[stsb    /whiten  ] pearson=0.7181  R@1=0.8144  R@5=0.9659  MRR=0.8758  cos_random=0.4510  eff_rank=0.0770
+
+--- summary (tsv) ---
+transform	stats	pearson	r1	r5	mrr	cos_random	eff_rank
+identity	wikitext	0.5916	0.7159	0.8636	0.7782	0.7679	0.0669
+center	wikitext	0.5752	0.7083	0.8674	0.7744	0.0535	0.0669
+whiten	wikitext	0.5169	0.6894	0.8333	0.7544	0.0192	0.1274
+center	stsb	0.6412	0.7083	0.8712	0.7787	0.5602	0.0669
+whiten	stsb	0.7181	0.8144	0.9659	0.8758	0.4510	0.0770
+Traceback (most recent call last):
+  File "D:\documents\risetdasar\experiments\posthoc_baseline.py", line 129, in <module>
+    main()
+  File "D:\documents\risetdasar\experiments\posthoc_baseline.py", line 124, in main
+    print("\nReferensi run 9 (SIGReg \u03bb=0.1, 1500 steps): "
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\neima\anaconda3\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u03bb' in position 26: character maps to <undefined>

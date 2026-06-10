@@ -6,11 +6,11 @@ _Thesis v4 (Path B): post-training SIGReg on pretrained BERT to attack Gao 2019 
 
 Thesis: `../wiki/thesis.md` v4. TL;DR:
 - Load pretrained `bert-base-uncased`.
-- Post-train on WikiText-103 with (a) masked span prediction loss + (b) SIGReg on pooled embedding.
+- Post-train on WikiText-2 (103 segfault di Windows) with (a) masked span prediction loss + (b) SIGReg token-level pada target hidden.
 - Goal: reduce anisotropy (per Gao 2019 Representation Degeneration), improve retrieval, preserve classification.
-- Fully symmetric encoder, no EMA/stop-grad. Large-early-λ schedule for stability (per Gemini consult).
+- Symmetric encoder weights, no EMA. **Stop-grad (.detach()) HANYA pada target pred loss**; target forward HARUS dengan grad (no_grad memblokir gradient SIGReg total — bug run 3-5). λ=0.1 konstan.
 
-**Anti-pattern**: apply SIGReg per-token (destroys Zipfian hierarchy, tanks GLUE). **Correct**: SIGReg on pooled (B, D).
+**Invariants empiris (run 1-9, JANGAN refactor away)**: lihat HANDOFF.md §3. Per-token SIGReg OK (warning Gemini false empiris); per-direction normalization toothless; λ schedule besar-awal justru collapse.
 
 ## Setup sesi baru
 
@@ -23,7 +23,7 @@ Thesis: `../wiki/thesis.md` v4. TL;DR:
 
 ## Experimentation
 
-Budget per run: **90 menit wall-clock** (longer than Karpathy 5-min — post-training BERT-base butuh waktu). ~5000 steps @ batch 16 seq 256. Launch: `uv run train.py > run.log 2>&1`.
+Budget per run: default config (run-9 GODFATHER: 1500 steps @ batch 32 seq 256) ≈ **5-6 menit di RTX 4080**. Budget hard-cap 30 menit. Launch: `uv run train.py > run.log 2>&1`.
 
 ### What CAN be edited in train.py
 
@@ -98,7 +98,7 @@ c3d4e5f	+0.040	+0.250	+0.350	0.080	12.5	keep	add distilbert comparison
 d4e5f6g	+0.000	-0.010	-0.005	0.084	12.4	discard	lambda=0 ablation (confirms SIGReg load-bearing)
 ```
 
-Do NOT commit results.tsv — leave untracked.
+results.tsv dan run_*.log DI-COMMIT (sejak review 2026-06-10) — bukti eksperimen adalah data, jangan biarkan untracked.
 
 ## Experiment loop
 
@@ -124,18 +124,20 @@ LOOP FOREVER:
 - cos_random_final > 0.95 (embeddings collapsed together).
 - val_loss NaN or negative.
 
-## Eksplorasi priorities (urutan recommended)
+## Eksplorasi priorities (re-prioritized 2026-06-10 post-review)
 
-1. **Baseline**: pure config (λ start=0.5, end=0.05, 3 spans 8-16 tokens). Establish reference numbers.
-2. **Ablation SIGReg load-bearing**: λ=0 (remove SIGReg). Anisotropy should NOT improve → proves SIGReg necessary.
-3. **Ablation L_pred load-bearing**: disable L_pred (predictor loss 0), only SIGReg. Should hurt quality.
-4. **Gemini warning confirmation**: SIGReg applied per-token instead of pool. Should tank STS-B but maybe retrieval still helps. Test Gemini's prediction.
-5. **λ sweep**: {0.01, 0.05, 0.1, 0.2, 0.5 constant}. Understand schedule sensitivity.
-6. **Spans sweep**: num_spans × span_len grid.
-7. **Alternative pooling**: CLS token vs mean. Different geometry.
-8. **Weak-SIGReg (arXiv:2603.05924) comparison**: replace full SIGReg with covariance-only regularization → test Gemini's Q5 claim it preserves Zipfian better.
-9. **Base model sweep**: distilbert vs bert-base vs roberta-base vs ModernBERT-base.
-10. **BEIR MSMARCO evaluation**: add retrieval probe. Most direct test of thesis.
+Selesai (run 1-9): baseline, λ sweep kasar (0 / 0.1 / 0.5 / 1.0), token-vs-pool, gradient-flow debugging, retrieval eval.
+
+1. **Isolasi kausal**: rerun λ=0 DENGAN retrieval eval (run 8 tidak punya R@K) — apakah gain retrieval benar dari SIGReg, bukan continued-training? (dikerjakan 2026-06-10)
+2. **Post-hoc baseline**: `posthoc_baseline.py` — mean-centering + whitening tanpa training. Kalau centering saja ≈ SIGReg, thesis runtuh. (dikerjakan 2026-06-10)
+3. **Multi-seed**: 3-5 seed pada config run 9 — retrieval eval hanya 264 query, +7.2pp ≈ 2.6σ single seed.
+4. **BEIR MSMARCO evaluation**: gold-standard retrieval. Most direct test of thesis.
+5. **Mekanisme eff_rank**: kenapa eff_rank TURUN (0.067→0.040) padahal target N(0,σ²I)? Singular value spectrum plots (Gemini Q6).
+6. **Ablation L_pred load-bearing**: disable L_pred, only SIGReg.
+7. **Scale**: WikiText-103 (manual download / streaming), 5000+ steps.
+8. **Base model sweep**: distilbert vs bert-base vs roberta-base vs ModernBERT-base.
+9. **Weak-SIGReg (arXiv:2603.05924) comparison**: covariance-only regularization.
+10. **GLUE linear probe** (MNLI, SST-2, QQP) — classification tradeoff characterization.
 
 ## Stop triggers
 
@@ -143,9 +145,12 @@ LOOP FOREVER:
 - All eff_rank_gain < 0 across 5+ configurations → SIGReg isn't working; pivot needed.
 - Unambiguous positive result: stsb_delta > +0.05 AND cos_drop > 0.2 AND eff_rank_gain > 0.3 across 3+ configs → prepare for BEIR eval + paper draft.
 
-## Known traps
+## Known traps (updated empiris 2026-04-23 / 2026-06-10)
 
-- **Per-token SIGReg tanks GLUE** (Gemini Q3). Design enforces pool-level; don't refactor away without noting.
+- **`torch.no_grad()` pada target forward memblokir gradient SIGReg TOTAL** — bug paling berbahaya, 3 run gagal terdeteksi. Target forward dengan grad; `.detach()` hanya di `target_masked` untuk pred loss.
+- **Per-direction normalization di SIGReg = toothless** — statistik jadi scale-invariant, cone-collapse lolos test. Raw projections.
+- ~~Per-token SIGReg tanks GLUE (Gemini Q3)~~ — empiris FALSE (run 5-7): token-level ≈ pool-level.
+- ~~Large-early-λ schedule sebagai mitigasi oscillation~~ — empiris justru collapse (run 1-2); mitigasi yang benar adalah stop-grad pada pred target. λ=0.1 konstan.
 - **L2-normalize during training breaks SIGReg** (Gemini Q4). Use Euclidean. L2-norm only at inference for retrieval.
-- **Symmetric encoder oscillation** (DeepSeek Q3). Large-early-λ schedule is the mitigation. If removed and collapse follows, confirm the fatal flaw.
+- **`cos_random` bisa turun karena mean-shrinking saja** — bukan bukti isotropi genuine; selalu cek eff_rank + bandingkan vs post-hoc centering (review 2026-06-10).
 - **data2vec GLUE = 82.7 is ceiling for their recipe**. Our goal isn't beating data2vec GLUE — it's showing anisotropy is fixable post-hoc with principled method.

@@ -1,8 +1,8 @@
 ---
 type: thesis
 created: 2026-04-23
-updated: 2026-04-23
-status: draft-4 (PIVOT — post-training approach per Gemini Q7 recommendation)
+updated: 2026-06-10
+status: draft-4.1 (v4 tervalidasi prototype run 9; revisi 4.1 = sinkronisasi dengan temuan empiris + posisi manifesto + uji isolasi kausal)
 ---
 
 # Thesis kerja
@@ -16,6 +16,19 @@ _Updated setiap ingest/konsultasi/eksperimen yang menggoyang. North star untuk d
 **NOT from-scratch pretraining** (that was v3, pivoted). Use existing BERT-base / ModernBERT-base as starting point.
 
 **Contribution claim**: first application of provable distribution-matching regularizer (SIGReg from LeJEPA) to text encoder post-training. Demonstrates text anisotropy is solvable via principled method, not heuristic whitening (BERT-flow, SimCSE).
+
+## Status empiris (run 1-10 + post-hoc, per 2026-06-10)
+
+**Tervalidasi** (detail di [log](log.md) 2026-04-23 dan 2026-06-10, data di `experiments/results.tsv`):
+- **Run 9 (GODFATHER)**: λ=0.1, 1500 steps, WikiText-2 → cos_random 0.77→0.39, **R@1 +7.2pp, R@5 +6.4pp, MRR +7.5pp**, Pearson cost -0.01.
+- **Isolasi kausal (run 10, λ=0 + retrieval)**: continued-training tanpa SIGReg = **R@1 +0.0pp**. Gain retrieval murni dari SIGReg.
+- **Bukan artefak mean-shift (post-hoc test)**: centering menurunkan cos_random ke 0.05 tapi R@1 -0.8pp → cos_random rendah per se ≠ retrieval; SIGReg melakukan sesuatu yang lebih dari mean-shrinking.
+- **Transfer**: whitening fit-wikitext merusak STS-B retrieval (-2.7pp); SIGReg fit-wikitext memperbaikinya (+7.2pp). "Learned distribution-matching transfers; post-hoc whitening doesn't."
+
+**Ancaman terbuka**:
+- **Whitening transductive** (fit di korpus eval) R@1 +9.9pp > SIGReg +7.2pp — protokol beda, tapi fair in-domain comparison wajib sebelum klaim publikasi.
+- **eff_rank turun** (0.067→0.040) padahal target N(0,σ²I) — mekanisme belum dipahami (spectrum plots pending).
+- Single seed, 264 query (~2.6σ); BEIR & scale belum.
 
 ## Why pivot from v3 (from-scratch)
 
@@ -50,10 +63,10 @@ L = L_pred + λ · SIGReg(pooled(Z))
 ```
 
 - **L_pred**: Smooth L1 at masked span positions. Target = full-input encoded representation; online = masked-input encoded representation. Predictor = small 2-layer MLP on top of encoder output.
-- **SIGReg** applied on **POOLED representation only** (mean over sequence tokens, single (B, D) tensor per batch). Per Gemini consultation: applying SIGReg per-token destroys Zipfian hierarchy, tanks GLUE.
+- ~~**SIGReg** applied on **POOLED representation only**... per Gemini: per-token destroys Zipfian hierarchy, tanks GLUE~~ — **REVISI empiris (run 5-7)**: SIGReg **token-level** pada target hidden bekerja sama baiknya; warning Gemini tidak termaterialisasi. Token-level dipakai (lebih banyak titik = sinyal lebih kuat).
 - **Euclidean space, NO L2-norm during training**. L2-norm only at inference for cosine retrieval. Avoids Gemini's "spherical SIGReg impossibility".
-- **Fully symmetric encoder** (online = target weights). NO EMA, NO stop-gradient.
-- **λ schedule**: λ = 0.5 first 10% steps (large-early-λ rescue per Gemini), decay cosine to 0.05.
+- ~~**Fully symmetric encoder** (online = target weights). NO EMA, NO stop-gradient.~~ — **REVISI empiris (run 1-3)**: tanpa stop-grad sama sekali → shortcut collapse (run 1-2, cos→0.99). Yang benar: **weights tetap symmetric & NO EMA**, tapi **stop-grad (.detach()) HANYA pada target pred loss**; target forward HARUS dengan grad supaya gradient SIGReg mengalir (kalau dibungkus `no_grad`, SIGReg mati total — bug run 3-5).
+- ~~**λ schedule**: λ = 0.5 first 10% steps (large-early-λ rescue per Gemini), decay cosine to 0.05.~~ — **REVISI empiris (run 1-2, 6-7)**: schedule besar-awal justru collapse; **λ = 0.1 konstan** adalah sweet spot.
 
 ### Masking
 Multi-block span masking (I-JEPA style):
@@ -63,7 +76,7 @@ Multi-block span masking (I-JEPA style):
 - Masked positions replaced with `[MASK]` token embedding.
 
 ### Data
-- Post-training corpus: **WikiText-103** (100M tokens, clean, readily available via HF datasets).
+- Post-training corpus: ~~WikiText-103 (100M tokens)~~ → **WikiText-2-v1 (2.4M tokens)** — HF `wikitext-103-v1` segfault di Windows; 2.4M cukup untuk feasibility. WikiText-103 tetap rencana untuk eksperimen scale (gap C).
 - Tokenizer: same as base model (bert-base-uncased tokenizer).
 - Sequence length: 256 (fit batch 16-32 in RTX 4080).
 
@@ -101,7 +114,7 @@ Multi-block span masking (I-JEPA style):
 
 Per triangulated consultation:
 
-**F1 (Gemini warning — primary)**: forcing isotropy destroys Zipfian hierarchy, tanks classification. **Mitigation**: pool-level SIGReg only (already in design). Monitor: GLUE gap vs base. If >2% drop, pull back.
+**F1 (Gemini warning — primary)**: forcing isotropy destroys Zipfian hierarchy, tanks classification. ~~Mitigation: pool-level SIGReg only~~ — **empiris (run 5-9): token-level tidak men-tank STS-B** (cost hanya -0.01 Pearson); mitigasi yang sebenarnya load-bearing terhadap collapse adalah **stop-grad pada pred target**. Monitor tetap: GLUE gap vs base (belum diukur di luar STS-B). If >2% drop, pull back.
 
 **F2 (DeepSeek — secondary)**: symmetric encoder target oscillation. **Mitigation**: pretrained initialization means encoder already in good local optimum; post-training drift is smaller than from-scratch. Plus large-early-λ schedule. Monitor: validation loss smoothness, representation drift metric between steps.
 
@@ -121,24 +134,30 @@ Required for "undeniable":
 
 ## Komitmen
 
-1. **Pool-level SIGReg only**. Per Gemini: token-level tanks classification.
+1. ~~Pool-level SIGReg only~~ → **Token-level SIGReg** (empiris run 5-7: setara/lebih baik, warning Gemini false).
 2. **No L2-norm during training**. Keep Euclidean, avoid Beta-CF derivation.
-3. **Large-early-λ schedule**. Per Gemini rescue prescription.
-4. **Ablation discipline**: every "SIGReg helped" claim must be tested with λ=0.
-5. **In-domain vs transfer is moot here** — we ARE doing in-domain post-training on WikiText-103.
+3. ~~Large-early-λ schedule~~ → **λ=0.1 konstan** (empiris run 1-2 vs 7: schedule justru collapse).
+4. **Ablation discipline**: every "SIGReg helped" claim must be tested with λ=0 **dengan metrik yang sama lengkap** — run 8 (λ=0) tidak punya retrieval eval, jadi klaim retrieval run 9 belum terisolasi kausal sampai rerun 2026-06-10.
+5. **Post-hoc-baseline discipline** (baru, 2026-06-10): setiap klaim perbaikan representasi harus dibandingkan vs transform post-hoc termurah yang bisa meniru efeknya (mean-centering, whitening) — kalau gratis bisa menyamai, training tidak justified.
+6. **In-domain vs transfer is moot here** — we ARE doing in-domain post-training (WikiText-2 saat ini).
 
 ## Eksekusi — RTX 4080 budget
 
-- Post-training `bert-base-uncased` on WikiText-103, batch 16 seq 256, AdamW lr=1e-5.
-- Single epoch ≈ 100M tokens / (16 × 256) ≈ 25k steps.
-- At ~2 steps/sec on RTX 4080 = ~3.5 hours per epoch.
-- 2-3 epochs = 7-10 hours = feasible single run.
-- Per configuration: 7-10h run + evaluation.
-- Per day: 2-3 configurations.
-- 3 months = ~180 configurations possible — ample room for ablations.
+~~Estimasi awal WikiText-103: 7-10h per konfigurasi.~~ **Realita (run 1-9)**: WikiText-2, batch 32 seq 256, 1500 steps ≈ **5 menit per run** (peak VRAM ~9GB). Puluhan konfigurasi per hari feasible. Scale ke WikiText-103 + 5000-10000 steps menyusul (gap C).
+
+## Posisi terhadap manifesto (ditambahkan 2026-06-10)
+
+Jujur per [manifesto](manifesto.md) §9.3: thesis v4 **melanggar dua prinsip seleksi manifesto secara literal** — (a) §5 "bukan kombinasi transformer + X" (v4 = SIGReg di atas BERT, sebuah transformer), dan (b) §5 "hindari GLUE/retrieval — home turf transformer" (eval utama kita retrieval).
+
+Posisi yang diambil (bisa direvisi):
+- v4 **bukan bet paradigma** manifesto — v4 adalah **deliverable jangka-pendek** di horizon "1-2 tahun: arXiv note empiris defensible" (§5 tabel), sekaligus **kalibrasi pipeline autoresearch** + validasi bahwa alat dari paradigma non-transformer (SIGReg/distribution-matching dari lineage EBM→JEPA→LeJEPA) membawa nilai nyata di luar vision. Yang diuji bukan "transformer lebih baik", melainkan "regularizer principled dari kubu LeCun menyelesaikan masalah yang komunitas transformer tambal dengan heuristik (BERT-flow, whitening)".
+- Bet paradigma manifesto (§4: EBM, Hopfield, predictive coding, JEPA murni, dst.) **tetap open** dan tidak tergantikan oleh v4. Kalau v4 selesai sebagai arXiv note, kembali ke seleksi paradigma §4.
+- Kill-switch lokal untuk v4: kalau uji isolasi kausal / baseline post-hoc menunjukkan efek SIGReg bisa ditiru centering gratis, v4 ditutup jujur sebagai negative result dan pindah ke bet §4. **Hasil uji (2026-06-10): dua-duanya LOLOS** — λ=0 memberi nol gain retrieval, centering gratis tidak meniru efeknya. v4 lanjut, dengan baseline transductive-whitening sebagai lawan berikutnya.
 
 ## Riwayat revisi
 
 - **v0-v2 (2026-04-23 early-mid)**: pre-consultation drafts.
 - **v3 (2026-04-23 late)**: from-scratch LeJEPA-Text = "data2vec minus heuristics plus SIGReg". Post-DeepSeek consult.
-- **v4 (2026-04-23, this)**: **PIVOT**. Post-training Spherical-SIGReg on pretrained base per Gemini Q7. Avoid Beta-CF derivation via Euclidean training. Pool-level SIGReg. Large-early-λ schedule. Attack Gao 2019 anisotropy directly. More compute-feasible + theoretically stronger contribution.
+- **v4 (2026-04-23)**: **PIVOT**. Post-training Spherical-SIGReg on pretrained base per Gemini Q7. Avoid Beta-CF derivation via Euclidean training. Pool-level SIGReg. Large-early-λ schedule. Attack Gao 2019 anisotropy directly. More compute-feasible + theoretically stronger contribution.
+- **v4 validated (2026-04-23, run 1-9)**: prototype works; beberapa pilihan desain v4 terbantah empiris (lihat coretan ~~...~~ di atas): token-level OK, λ=0.1 konstan, stop-grad pada pred target perlu.
+- **v4.1 (2026-06-10, this)**: sinkronisasi dokumen dengan realita empiris; tambah seksi "Posisi terhadap manifesto"; uji isolasi kausal (run 10) + baseline post-hoc LOLOS — klaim dipertajam jadi "kausal, bukan artefak mean-shift, transfer lintas domain"; komitmen baru #5 (post-hoc-baseline discipline); ancaman baru: transductive whitening.

@@ -1,7 +1,7 @@
 ---
 type: open-questions
 created: 2026-04-23
-updated: 2026-04-23
+updated: 2026-06-10
 ---
 
 # Open Questions
@@ -79,6 +79,20 @@ Ini pertanyaan awal yang kita bawa ke ingest paper pondasi. Akan di-refine/repla
 
 3. **Square-exponential / LVQ2 / MCE di era SSL modern**: head-to-head comparison dengan InfoNCE / NT-Xent di large-scale SSL — pernah dilakukan? Kalau belum, eksperimen kecil tapi berpotensi surprising (loss saturate lebih cocok untuk web-scale noisy?).
 
-## Pertanyaan dari eksperimen (kosong)
+## Pertanyaan dari eksperimen
 
-_Belum ada eksperimen._
+### Dari run 1-9 SIGReg-post (2026-04-23) + review (2026-06-10)
+
+1. ~~**Isolasi kausal gain retrieval**: run 8 (λ=0) dijalankan SEBELUM metrik retrieval ada...~~ — **TERJAWAB (2026-06-10, run 10)**: λ=0 + retrieval eval memberi R@1 **+0.0pp** (vs SIGReg +7.2pp). Gain retrieval kausal dari SIGReg. Lihat [log](log.md).
+
+2. ~~Apakah penurunan cos_random sebagian besar efek **mean-shrinking**?~~ — **TERJAWAB SEBAGIAN (2026-06-10, posthoc_baseline.py)**: REFUTED untuk retrieval — centering menurunkan cos_random ke 0.05 tapi R@1 -0.8pp, jadi efek SIGReg bukan mean-shift murahan. TAPI sub-pertanyaan mekanistik tetap terbuka: **paradoks eff_rank** (target N(0,σ²I) tapi eff_rank TURUN 0.067→0.040) belum dijelaskan — butuh singular value spectrum plots.
+
+2b. **(BARU) Bisakah SIGReg mengalahkan whitening transductive di in-domain fair comparison?** Whitening fit di kalimat eval sendiri memberi R@1 +9.9pp & Pearson 0.718 — lebih besar dari SIGReg +7.2pp, tapi protokolnya transductive (melihat korpus eval). Uji fair: SIGReg post-training PADA korpus target (unlabeled) vs whitening PADA korpus target. Ini baseline yang wajib dilawan untuk klaim "principled beats heuristic".
+
+3. **Kenapa SIGReg loss TIDAK turun selama training?** Di run 9, sigreg ~0.075 flat dari step 0 sampai 1500 (di run λ=0, sigreg malah naik 0.21→0.25). Regularizer yang loss-nya stagnan tapi "berefek" perlu penjelasan mekanistik — apakah ia hanya menahan drift, atau gradient-nya didominasi komponen tertentu (scale/mean)?
+
+4. **Kekuatan statistik**: retrieval eval hanya 264 query (gold ≥ 4 STS-B dev); +7.2pp ≈ 2.6σ single-seed. Berapa variance antar seed? (Multi-seed belum dijalankan.)
+
+5. **Apakah efek bertahan/tumbuh pada scale?** 2.4M token + 1500 steps adalah feasibility regime. WikiText-103 + 5000-10000 steps: efek grow, plateau, atau collapse? (HANDOFF gap C/G.)
+
+6. **Trade-off klasifikasi sebenarnya**: STS-B Pearson -0.01 adalah satu-satunya sinyal klasifikasi. MNLI/SST-2/QQP linear probe belum diukur — F1 (Zipfian damage) baru terbantah di satu metrik.

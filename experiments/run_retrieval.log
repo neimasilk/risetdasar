@@ -1,0 +1,106 @@
+============================================================
+SIGReg-post training
+cfg: {
+  "base_model": "bert-base-uncased",
+  "num_spans": 3,
+  "span_min": 8,
+  "span_max": 16,
+  "predictor_hidden": 512,
+  "predictor_depth": 2,
+  "lambda_start": 0.1,
+  "lambda_end": 0.1,
+  "lambda_decay_frac": 0.0,
+  "sigreg_num_slices": 256,
+  "sigreg_int_points": 17,
+  "sigreg_target": "gaussian",
+  "batch_size": 32,
+  "seq_len": 256,
+  "lr": 1e-05,
+  "warmup_steps": 200,
+  "max_steps": 1500,
+  "eval_every": 500,
+  "budget_seconds": 1800,
+  "grad_clip": 1.0,
+  "weight_decay": 0.01,
+  "device": "cuda",
+  "seed": 42
+}
+============================================================
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 14353.19it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Total params: 110.5M  (encoder 109.5M + predictor 1.1M)
+Hidden dim: 768
+
+--- Baseline (pretrained, no post-training) ---
+[baseline] anisotropy cos_random=0.7679  eff_rank=0.0669  mean_norm=7.86
+[baseline] STS-B Pearson: 0.5916  R@1: 0.7159  R@5: 0.8636  MRR: 0.7782
+step     0 | loss 0.1568 | pred 0.1360 | sigreg 0.2075 | lambda 0.100 | 0.4s
+step    50 | loss 0.1790 | pred 0.1633 | sigreg 0.1568 | lambda 0.100 | 10.0s
+step   100 | loss 0.1915 | pred 0.1810 | sigreg 0.1043 | lambda 0.100 | 9.8s
+step   150 | loss 0.1964 | pred 0.1873 | sigreg 0.0902 | lambda 0.100 | 9.8s
+step   200 | loss 0.1982 | pred 0.1898 | sigreg 0.0843 | lambda 0.100 | 9.8s
+step   250 | loss 0.1992 | pred 0.1909 | sigreg 0.0829 | lambda 0.100 | 9.9s
+step   300 | loss 0.1997 | pred 0.1914 | sigreg 0.0826 | lambda 0.100 | 9.9s
+step   350 | loss 0.1999 | pred 0.1919 | sigreg 0.0799 | lambda 0.100 | 10.0s
+step   400 | loss 0.1998 | pred 0.1918 | sigreg 0.0805 | lambda 0.100 | 9.9s
+step   450 | loss 0.1996 | pred 0.1917 | sigreg 0.0798 | lambda 0.100 | 9.9s
+step   500 | loss 0.1997 | pred 0.1917 | sigreg 0.0799 | lambda 0.100 | 10.1s
+step   550 | loss 0.2002 | pred 0.1923 | sigreg 0.0796 | lambda 0.100 | 10.0s
+step   600 | loss 0.2000 | pred 0.1921 | sigreg 0.0790 | lambda 0.100 | 9.9s
+step   650 | loss 0.1987 | pred 0.1911 | sigreg 0.0759 | lambda 0.100 | 10.1s
+step   700 | loss 0.1991 | pred 0.1914 | sigreg 0.0762 | lambda 0.100 | 10.8s
+step   750 | loss 0.1988 | pred 0.1910 | sigreg 0.0774 | lambda 0.100 | 10.7s
+step   800 | loss 0.1982 | pred 0.1904 | sigreg 0.0777 | lambda 0.100 | 10.7s
+step   850 | loss 0.1983 | pred 0.1908 | sigreg 0.0748 | lambda 0.100 | 10.8s
+step   900 | loss 0.1971 | pred 0.1895 | sigreg 0.0753 | lambda 0.100 | 10.7s
+step   950 | loss 0.1964 | pred 0.1891 | sigreg 0.0730 | lambda 0.100 | 10.7s
+step  1000 | loss 0.1964 | pred 0.1888 | sigreg 0.0767 | lambda 0.100 | 10.8s
+step  1050 | loss 0.1964 | pred 0.1889 | sigreg 0.0750 | lambda 0.100 | 10.6s
+step  1100 | loss 0.1956 | pred 0.1880 | sigreg 0.0754 | lambda 0.100 | 10.3s
+step  1150 | loss 0.1950 | pred 0.1875 | sigreg 0.0749 | lambda 0.100 | 9.9s
+step  1200 | loss 0.1951 | pred 0.1875 | sigreg 0.0758 | lambda 0.100 | 10.3s
+step  1250 | loss 0.1948 | pred 0.1875 | sigreg 0.0738 | lambda 0.100 | 10.8s
+step  1300 | loss 0.1938 | pred 0.1864 | sigreg 0.0744 | lambda 0.100 | 10.9s
+step  1350 | loss 0.1937 | pred 0.1866 | sigreg 0.0707 | lambda 0.100 | 11.1s
+step  1400 | loss 0.1950 | pred 0.1875 | sigreg 0.0746 | lambda 0.100 | 10.6s
+step  1450 | loss 0.1947 | pred 0.1875 | sigreg 0.0720 | lambda 0.100 | 9.9s
+
+--- Final (1500 steps, 311s) ---
+[final] anisotropy cos_random=0.3940  eff_rank=0.0403  mean_norm=3.14
+[final] STS-B Pearson: 0.5821  R@1: 0.7879  R@5: 0.9280  MRR: 0.8527
+[final] val_loss: 0.183332
+
+---
+val_loss:           0.183332
+training_seconds:   310.8
+peak_vram_gb:       8.96
+stsb_baseline:      0.5916
+stsb_final:         0.5821
+stsb_delta:         -0.0095
+r1_baseline:        0.7159
+r1_final:           0.7879
+r1_delta:           0.0720
+r5_baseline:        0.8636
+r5_final:           0.9280
+mrr_baseline:       0.7782
+mrr_final:          0.8527
+mrr_delta:          0.0745
+cos_random_base:    0.7679
+cos_random_final:   0.3940
+eff_rank_base:      0.0669
+eff_rank_final:     0.0403
+num_steps:          1500
+num_params_M:       110.5

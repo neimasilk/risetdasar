@@ -99,9 +99,11 @@ Ketika user bilang "lint" atau kita rasa wiki sudah kacau:
 - Gap data yang bisa diisi web search → usulkan.
 - Append `wiki/log.md`: `## [2026-04-23] lint | <ringkasan temuan>`.
 
-### 4. Eksperimen (belum aktif)
+### 4. Eksperimen (AKTIF sejak 2026-04-23)
 
-Akan diisi di `experiments/program.md` setelah Jalur 0 (ingest paper pondasi) selesai dan thesis awal matang. Prinsip: tempo lambat (wiki) menyiapkan, tempo cepat (loop) mengeksekusi. Loop hanya dijalankan ketika kita sudah tahu formulasi + metrik + ruang desain yang akan dicoba.
+Instruksi loop di `experiments/program.md`. Pipeline: `prepare.py` (IMMUTABLE — data + eval), `train.py` (agent edits — model + loss + loop), hasil di `experiments/results.tsv` + `run_*.log` (keduanya di-commit; gagal itu data). Prinsip: tempo lambat (wiki) menyiapkan, tempo cepat (loop) mengeksekusi. Setiap batch eksperimen selesai → append `wiki/log.md`, update `wiki/thesis.md` kalau hasil menggoyang, dan refresh `HANDOFF.md`.
+
+Disiplin tambahan (review 2026-06-10): setiap klaim "X membantu" wajib (a) ablation dengan metrik LENGKAP yang sama (jangan klaim retrieval tanpa ablation retrieval), (b) dibandingkan vs baseline post-hoc termurah yang bisa meniru efeknya, (c) sadar kekuatan statistik (multi-seed kalau delta kecil).
 
 ## Disiplin
 

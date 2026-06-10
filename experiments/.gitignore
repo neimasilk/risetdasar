@@ -1,8 +1,9 @@
+# results.tsv, run_*.log, dan uv.lock DI-VERSION-CONTROL — "gagal itu data" (AGENTS.md);
+# bukti eksperimen jangan sampai hilang karena tidak di-commit (review 2026-06-10).
 __pycache__/
 *.pyc
-*.log
-results.tsv
+prep*.log
+smoke.log
 .venv/
-uv.lock
 runs/*
 !runs/.gitkeep

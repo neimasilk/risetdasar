@@ -1,7 +1,8 @@
 """
 prepare.py — IMMUTABLE. Data prep + evaluation utilities for SIGReg-post training.
 
-Downloads WikiText-103 + bert-base-uncased tokenizer (both via HF).
+Downloads WikiText-2-v1 + bert-base-uncased tokenizer (both via HF).
+(WikiText-103 segfaults via HF datasets on Windows — see DATASET_CONFIG note below.)
 Pre-tokenizes into sequences, saves to local cache as uint32 shards.
 Provides:
 - get_batch(split, batch_size, seq_len) — random training batch

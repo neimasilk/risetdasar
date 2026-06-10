@@ -411,3 +411,39 @@ Setelah 2 failures (baseline + run_fixed1 collapse), 4 runs sukses menghasilkan 
 - **5 null hypotheses** (H0-a/b/c/d/e) diformulasikan.
 - **3 jalur masuk** di-refine dengan success/stop criteria spesifik.
 - **Backlog ingest** diformulasikan: Large Concept Models (Barrault 2024), data2vec, SimCSE, SpanBERT — harus di-ingest sebelum mulai eksperimen.
+
+## [2026-06-10] review + eksperimen | Review menyeluruh: isolasi kausal run 9 + baseline post-hoc
+
+**Konteks**: review menyeluruh repo (7 minggu setelah sesi validasi). Temuan review: (a) klaim "+7.2pp R@1 karena SIGReg" belum terisolasi kausal — run 8 (lambda=0) dijalankan SEBELUM metrik retrieval ada; (b) eff_rank TURUN di run 6-9 (0.067->0.040) + mean_norm menyusut (7.86->3.14) -> hipotesis mean-shrinking: penurunan cos_random mungkin efek murah yang bisa ditiru post-hoc centering; (c) wiki/thesis.md, program.md, docstring train.py/prepare.py stale vs temuan empiris (sudah disinkronkan hari ini); (d) results.tsv + run logs tidak di-version-control (sudah diperbaiki, sekarang di-commit).
+
+**Eksperimen 1 — run 10 (nogit10): lambda=0 + retrieval eval** (config identik run 9 kecuali lambda):
+
+| Metric | Baseline | lambda=0 (run 10) | SIGReg lambda=0.1 (run 9) |
+|---|---|---|---|
+| Recall@1 | 0.716 | 0.716 (**+0.0pp**) | **0.788 (+7.2pp)** |
+| Recall@5 | 0.864 | 0.867 (+0.4pp) | **0.928 (+6.4pp)** |
+| MRR | 0.778 | 0.789 (+1.1pp) | **0.853 (+7.5pp)** |
+| STS-B Pearson | 0.592 | 0.607 (+0.015) | 0.582 (-0.010) |
+| cos_random | 0.77 | 0.61 | 0.39 |
+
+**Kesimpulan: isolasi kausal CONFIRMED.** Continued-training tanpa SIGReg memberi nol gain R@1. Gain retrieval run 9 datang dari SIGReg, bukan dari training lanjutan. (Trade-off menarik: lambda=0 justru lebih baik di Pearson +0.015; SIGReg menukar sedikit Pearson untuk discriminability retrieval besar.)
+
+**Eksperimen 2 — posthoc_baseline.py: centering/whitening tanpa training** (encoder frozen):
+
+| Transform | Stats fit | Pearson | R@1 | cos_random | eff_rank |
+|---|---|---|---|---|---|
+| identity | - | 0.592 | 0.716 | 0.768 | 0.067 |
+| center | wikitext | 0.575 | 0.708 (-0.8pp) | **0.054** | 0.067 |
+| whiten | wikitext | 0.517 | 0.689 (-2.7pp) | 0.019 | 0.127 |
+| center | STS-B (transductive) | 0.641 | 0.708 (-0.8pp) | 0.560 | 0.067 |
+| whiten | STS-B (transductive) | **0.718** | **0.814 (+9.9pp)** | 0.451 | 0.077 |
+
+**Kesimpulan 1: hipotesis mean-shrinking REFUTED.** Centering menurunkan cos_random sampai 0.054 (jauh di bawah SIGReg 0.39) tapi R@1 malah -0.8pp. cos_random rendah PER SE tidak menghasilkan retrieval — gain SIGReg bukan artefak mean-shift. (Catatan metodologis: cos_random ternyata didominasi komponen mean; jangan pakai sebagai bukti tunggal isotropi.)
+
+**Kesimpulan 2: whitening tidak transfer cross-domain** (fit wikitext -> eval STS-B: R@1 -2.7pp), sementara SIGReg yang juga hanya melihat wikitext memberi +7.2pp. Diferensiasi "learned distribution-matching transfers, post-hoc whitening doesn't" adalah angle publikasi yang kuat.
+
+**Kesimpulan 3 (baseline baru yang harus dilawan): whitening TRANSDUCTIVE (fit di kalimat eval sendiri) sangat kuat** — R@1 +9.9pp, Pearson 0.718. Protokol tidak comparable (SIGReg tidak pernah melihat STS-B), tapi untuk klaim publikasi perlu perbandingan in-domain yang fair: SIGReg post-training PADA korpus target vs whitening PADA korpus target. Ditambahkan ke open-questions.
+
+**Status thesis v4: menguat.** Dua uji yang bisa membunuh thesis hari ini dua-duanya lolos. Klaim yang dipertajam: "SIGReg post-training menghasilkan perbaikan retrieval yang (1) kausal dari regularizer, (2) bukan artefak mean-shift, (3) transfer lintas domain — properti yang tidak dimiliki post-hoc whitening."
+
+**Prioritas berikutnya (revisi)**: (A) multi-seed run 9 (3-5 seed, retrieval eval cuma 264 query); (B) BEIR MSMARCO; (C) in-domain fair comparison vs transductive whitening; (D) scale WikiText-103; (E) mekanisme eff_rank-turun (spectrum plots).

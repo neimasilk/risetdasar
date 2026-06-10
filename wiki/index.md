@@ -4,6 +4,7 @@ Katalog semua halaman di wiki. LLM baca ini dulu sebelum cari info.
 
 ## Dokumen utama
 
+- [manifesto.md](manifesto.md) — konstitusi proyek: kegelisahan transformer, prinsip seleksi paradigma/task, kill-switch. Baca sebelum thesis.
 - [thesis.md](thesis.md) — hipotesis kerja saat ini (north star).
 - [open-questions.md](open-questions.md) — pertanyaan terbuka yang layak diserang.
 - [log.md](log.md) — kronologi ingest/query/lint/eksperimen.
