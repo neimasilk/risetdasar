@@ -1,0 +1,37 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 13267.42it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Encoding ...
+[stsb <- scifact-stats /center         ] R@1=0.7045  pearson=0.5813
+[stsb <- scifact-stats /abtt-4         ] R@1=0.7159  pearson=0.5729
+[stsb <- scifact-stats /abtt-16        ] R@1=0.7235  pearson=0.5748
+[stsb <- scifact-stats /abtt-64        ] R@1=0.7121  pearson=0.5707
+[stsb <- scifact-stats /softwhiten-0.5 ] R@1=0.7045  pearson=0.5641
+[stsb <- scifact-stats /softwhiten-0.75] R@1=0.6932  pearson=0.5546
+[stsb <- scifact-stats /whiten         ] R@1=0.6970  pearson=0.5469
+[scifact <- stsb-stats /center] SciFact nDCG@10: 0.1454  (n=300 queries)
+[scifact <- stsb-stats /abtt-4] SciFact nDCG@10: 0.1541  (n=300 queries)
+[scifact <- stsb-stats /abtt-16] SciFact nDCG@10: 0.1734  (n=300 queries)
+[scifact <- stsb-stats /abtt-64] SciFact nDCG@10: 0.1593  (n=300 queries)
+[scifact <- stsb-stats /softwhiten-0.5] SciFact nDCG@10: 0.1558  (n=300 queries)
+[scifact <- stsb-stats /softwhiten-0.75] SciFact nDCG@10: 0.1461  (n=300 queries)
+[scifact <- stsb-stats /whiten] SciFact nDCG@10: 0.1310  (n=300 queries)
+
+--- frac variansi stsb-train di top-k PC scifact vs sendiri ---
+k=1	scifactPC=0.0039	ownPC=0.1338	ratio=0.029
+k=4	scifactPC=0.0242	ownPC=0.2683	ratio=0.090
+k=16	scifactPC=0.1020	ownPC=0.4505	ratio=0.226
+k=64	scifactPC=0.2889	ownPC=0.6853	ratio=0.422
+
+Wrote spectral_crossdomain.tsv. In-domain ref: stsb whiten 0.8182; scifact softwhiten-0.75 0.3408.

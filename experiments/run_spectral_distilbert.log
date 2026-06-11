@@ -1,0 +1,47 @@
+D:\documents\risetdasar\experiments\.venv\Lib\site-packages\huggingface_hub\file_download.py:138: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\neima\.cache\huggingface\hub\models--distilbert-base-uncased. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights: 100%|##########| 100/100 [00:00<00:00, 6147.57it/s]
+[transformers] [1mDistilBertModel LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     |  | 
+------------------------+------------+--+-
+vocab_transform.weight  | UNEXPECTED |  | 
+vocab_transform.bias    | UNEXPECTED |  | 
+vocab_layer_norm.bias   | UNEXPECTED |  | 
+vocab_projector.bias    | UNEXPECTED |  | 
+vocab_layer_norm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Encoding (distilbert) ...
+[distilbert/identity        ] pearson=0.6598  R@1=0.7879  R@5=0.9470  MRR=0.8538
+[distilbert/center          ] pearson=0.7021  R@1=0.7841  R@5=0.9432  MRR=0.8514
+[distilbert/abtt-1          ] pearson=0.7251  R@1=0.7917  R@5=0.9432  MRR=0.8599
+[distilbert/abtt-2          ] pearson=0.7422  R@1=0.7955  R@5=0.9432  MRR=0.8619
+[distilbert/abtt-4          ] pearson=0.7511  R@1=0.8182  R@5=0.9470  MRR=0.8799
+[distilbert/abtt-8          ] pearson=0.7620  R@1=0.8258  R@5=0.9545  MRR=0.8859
+[distilbert/abtt-16         ] pearson=0.7663  R@1=0.8182  R@5=0.9659  MRR=0.8834
+[distilbert/abtt-32         ] pearson=0.7682  R@1=0.8220  R@5=0.9697  MRR=0.8854
+[distilbert/abtt-64         ] pearson=0.7647  R@1=0.8295  R@5=0.9697  MRR=0.8907
+[distilbert/softwhiten-0.5  ] pearson=0.7700  R@1=0.8220  R@5=0.9735  MRR=0.8892
+[distilbert/softwhiten-0.75 ] pearson=0.7709  R@1=0.8447  R@5=0.9697  MRR=0.9013
+[distilbert/whiten          ] pearson=0.7584  R@1=0.8333  R@5=0.9697  MRR=0.8943
+
+idx	rho	signal/var	hardneg/var	margin	between_ratio
+0	0.964	1.213	1.348	-0.134	0.902
+1	0.757	0.690	0.701	-0.011	0.770
+2	0.875	0.700	0.538	+0.162	0.301
+3	0.906	0.607	0.572	+0.034	0.356
+4	0.779	0.734	0.601	+0.133	0.288
+5	0.734	0.670	0.603	+0.067	0.410
+6	0.988	0.825	0.646	+0.179	0.335
+7	0.872	1.001	0.857	+0.144	0.368
+15	0.863	0.789	0.510	+0.279	0.035
+31	0.891	0.770	0.335	+0.436	0.100
+63	0.844	0.764	0.291	+0.473	0.059
+127	0.822	0.766	0.168	+0.599	0.025
+255	0.651	0.510	0.092	+0.418	0.008
+margin head mean(0:4)=+0.013  mid mean(16:256)=+0.542
+between-ratio head(0:16)=0.305  mid(16:256)=0.028
+rho head mean(0:4)=0.876
+Wrote spectral_distilbert.tsv

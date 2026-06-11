@@ -33,6 +33,9 @@ Katalog semua halaman di wiki. LLM baca ini dulu sebelum cari info.
 - [action-conditioned-jepa](concepts/action-conditioned-jepa.md) — JEPA + action conditioning untuk world model.
 - [end-to-end-jepa](concepts/end-to-end-jepa.md) — JEPA dilatih full gradient tanpa heuristik stabilisasi.
 
+### Geometri embedding & retrieval
+- [retrievability-spectrum](concepts/retrievability-spectrum.md) — **temuan internal 2026-06-11**: apa yang membuat embedding retrievable (arah dominan reliabel-tapi-anti-diskriminatif; koreksi cerita isotropi; task-dependence; korpus-spesifisitas).
+
 ### Collapse & regularisasi
 - [collapse](concepts/collapse.md) — failure mode di SSL/EBM, taksonomi + mitigasi (+ solusi LeWM).
 - [vicreg](concepts/vicreg.md) — non-contrastive training via variance/invariance/covariance.

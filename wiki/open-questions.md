@@ -91,9 +91,17 @@ Ini pertanyaan awal yang kita bawa ke ingest paper pondasi. Akan di-refine/repla
 
 ### Benang baru pasca-falsifikasi v4 (2026-06-10) — kandidat riset dasar genuine
 
-7. **Apa yang sebenarnya membuat embedding "retrievable"?** Tiga fakta yang tidak konsisten dengan cerita "isotropi → retrieval" di literatur (Gao 2019, Ethayarajh 2019): (a) centering membuat cos_random ≈ 0.05 tapi retrieval nol; (b) SIGReg menaikkan retrieval sambil MENURUNKAN eff_rank; (c) whitening in-domain menaikkan retrieval besar. Hipotesis alternatif yang perlu diuji: yang penting bukan "isotropi" tapi penghapusan dominasi beberapa arah variansi tinggi yang shared antar kalimat (rogue dimensions, Timkey & van Schijndel 2021). Spectrum plots + per-direction ablation bisa menjawab ini.
+7. ~~**Apa yang sebenarnya membuat embedding "retrievable"?**~~ — **TERJAWAB (2026-06-11, spectral surgery)**: bukan isotropi, bukan rogue dimensions universal. Top ~16 PC in-domain = sumbu cluster/genre yang **reliabel (ρ PC0=0.94) tapi anti-diskriminatif (margin hard-negative PC0 NEGATIF)**; dominasi variansinya menenggelamkan mid-spectrum tempat diskriminasi hidup. Perlakuan optimal task-dependent (paraphrase: buang head; corpus retrieval: ratakan, softwhiten-0.75 > full whitening); sumbu korpus-spesifik (subspace head antar korpus ~ortogonal). Replikasi BERT+DistilBERT. Paradoks eff_rank = artefak domain pengukuran. Lihat [retrievability-spectrum](concepts/retrievability-spectrum.md) + [log](log.md). **Sub-pertanyaan yang masih terbuka** → #9-11.
 
-8. **Lossy vs invertible adaptation**: post-training (lossy, menyentuh bobot) merusak OOD secara permanen; transform post-hoc (invertible) aman. Di mana garis batasnya — bisakah adaptasi weight-space dibuat "provably information-preserving"? Dan kenapa SIGReg memitigasi catastrophic forgetting relatif pred-loss murni (0.076 vs 0.047 nDCG@10)?
+8. **Lossy vs invertible adaptation**: post-training (lossy, menyentuh bobot) merusak OOD secara permanen; transform post-hoc (invertible) aman. Di mana garis batasnya — bisakah adaptasi weight-space dibuat "provably information-preserving"? Dan kenapa SIGReg memitigasi catastrophic forgetting relatif pred-loss murni (0.076 vs 0.047 nDCG@10)? Update 2026-06-11: ditemukan juga bahwa suppression weight-space TRANSFER antar basis (SIGReg-wikitext +6pp di STS-B) sementara PCA-wikitext tidak (+1pp) — adaptasi bobot menemukan arah yang lebih general dari basis PCA korpus. Kenapa?
+
+### Dari spectral surgery (2026-06-11) — lanjutan #7
+
+9. **Apakah contrastive fine-tuning (SBERT dkk.) bekerja karena melakukan realokasi spektral yang sama di weight space?** Prediksi terukur: model sentence-transformers punya margin hard-negative head ≥ 0 dan dominasi head jauh lebih kecil. Kalau ya: "contrastive learning = learned task-aware spectral reallocation" — reinterpretasi besar, murah diuji (1 model HF + instrumen yang sudah ada).
+
+10. **Prediktor skalar lintas-basis**: M first-order (fixed hard negatives) gagal cross-family (Spearman -0.58). Versi yang memodelkan perubahan covariance eval di bawah transform — closed form atau perlu iterasi? Kalau ketemu: satu angka yang memprediksi efek transform linear apa pun pada retrieval.
+
+11. **Sisi generatif**: kalau retrievability = penataan sumbu dominan relatif confusable set, representasi/objective seperti apa yang MENATA sumbu dominannya selaras task secara native (tanpa post-hoc)? Ini jembatan potensial dari benang embedding ke seleksi paradigma manifesto §4.
 
 3. **Kenapa SIGReg loss TIDAK turun selama training?** Di run 9, sigreg ~0.075 flat dari step 0 sampai 1500 (di run λ=0, sigreg malah naik 0.21→0.25). Regularizer yang loss-nya stagnan tapi "berefek" perlu penjelasan mekanistik — apakah ia hanya menahan drift, atau gradient-nya didominasi komponen tertentu (scale/mean)?
 

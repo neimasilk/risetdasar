@@ -486,3 +486,72 @@ Kelanjutan sesi review pagi. Lima batch eksperimen, semua tercatat di `results.t
 5. SIGReg memitigasi catastrophic forgetting relatif terhadap pred-loss murni (0.076 vs 0.047) — kecil tapi tercatat.
 
 **PIVOT (kill-switch manifesto dieksekusi)**: Path B / thesis v4 DITUTUP sebagai negative result terdokumentasi. Sesi berikutnya: kembali ke seleksi paradigma manifesto bagian 4 (EBM, Hopfield, predictive coding, sparse coding, dst.) — dengan pelajaran: (a) selalu bandingkan vs baseline post-hoc termurah sejak hari pertama; (b) jangan percaya metrik proxy tunggal; (c) eval OOD sejak awal; (d) infrastruktur autoresearch (uv + prepare/train + results.tsv + checkpoint + BEIR eval) sudah teruji dan reusable.
+
+## [2026-06-11] eksperimen + DISCOVERY | Spectral surgery: apa yang membuat embedding retrievable (open-question #7 TERJAWAB)
+
+**Konteks**: pasca-falsifikasi v4, benang hidup #7: tiga fakta tidak konsisten dengan cerita "isotropi -> retrieval" (Gao 2019, Ethayarajh 2019). Hari ini diserang langsung dengan intervensi linear post-hoc pada encoder BEKU (semua deterministik, tidak ada training) + bedah checkpoint SIGReg. Skrip: `spectral_surgery.py`, `spectral_surgery_scifact.py`, `spectral_margin.py`, `spectral_crossdomain.py`, `spectral_headtohead.py`, `spectral_distilbert.py`; data: `spectral_*.tsv`, `run_spectral_*.log`.
+
+### Temuan 1 — Gain "isotropi" di STS-B = fenomena ~16 arah (2% dari 768)
+
+ABTT-k (center + buang top-k PC, basis fit STS-B train, inductive) pada BERT beku:
+
+| k | R@1 | catatan |
+|---|---|---|
+| 0 (identity) | 0.7159 | baseline |
+| 8 | 0.7841 | >= SIGReg post-training (0.7765 ckpt repro) |
+| 16 | **0.8182** | == full whitening 0.8182 |
+| 256 | 0.8106 | plateau, tidak ada gain tambahan |
+
+Membuang 16 arah = SELURUH gain whitening (+10.2pp). 752 arah sisanya tidak perlu disentuh. DistilBERT: plateau k~8-16 juga (0.8258 vs whiten 0.8333). Whiten-head-k (tekan head saja, tail dibiarkan) ~ ABTT; whiten-tail-k ~ full whitening -> yang bekerja adalah MENGHILANGKAN DOMINASI head, bukan "menyamakan seluruh spektrum".
+
+### Temuan 2 — Mekanisme: arah dominan itu "reliabel tapi anti-diskriminatif" (sumbu cluster)
+
+Instrumen baru per arah PC i (basis stsb-train): reliabilitas rho_i = cov_pasangan-gold/var_i; margin hard-negative m_i = (signal_i - hardneg_i)/var_i (hard neg = top-10 non-match identity-cosine); rasio variansi between-cluster (k-means k=8).
+
+| arah | rho (reliabilitas) | margin vs hard-neg | between-cluster |
+|---|---|---|---|
+| PC0 | **0.94** (tertinggi!) | **-0.17 (NEGATIF)** | **0.90** |
+| PC1 | 0.80 | -0.05 | 0.80 |
+| head 0-15 | ~0.7-0.94 | ~0 s/d +0.33 | mean 0.30 |
+| mid 16-255 | ~0.6-0.85 | mean **+0.48** | mean 0.025 |
+
+PC0-1 = sumbu genre/topik: pasangan parafrase SETUJU di sana (rho tinggi — BUKAN noise), tapi hard negative se-cluster juga setuju LEBIH KUAT dari pasangan gold (margin negatif). Karena variansinya dominan, cosine menenggelamkan arah mid-spectrum tempat diskriminasi sesungguhnya hidup. DistilBERT replikasi penuh: PC0 rho 0.96, margin -0.13, between-cluster 0.90; head/mid cluster ratio 0.305/0.028.
+
+Ini MENGOREKSI cerita literatur: bukan "anisotropi merusak", bukan "rogue dims = artefak noise" — arah dominan adalah struktur data kasar yang reliabel, yang salah TUGAS: koheren untuk clustering, beracun untuk ranking di antara kandidat se-cluster.
+
+### Temuan 3 — Task menentukan perlakuan head: bukti tugas-dependence yang menjelaskan kontradiksi literatur
+
+SciFact (retrieval korpus lintas topik, 300 queries) berperilaku KEBALIKAN dari STS-B:
+
+| transform (fit scifact-corpus) | nDCG@10 |
+|---|---|
+| identity | 0.1649 |
+| abtt-8 | 0.1378 (RUSAK -2.7pp!) |
+| full whitening | 0.3035 |
+| **softwhiten-0.75 (sigma^-0.75)** | **0.3408 (rekor, +17.6pp)** |
+
+Di SciFact kandidat tersebar lintas topik -> sumbu kasar MEMBAWA sinyal diskriminatif (judul/topik membedakan dokumen) -> tidak boleh dibuang, cukup DIRATAKAN. Full whitening over-amplifikasi tail yang noisy: sigma^-0.75 > sigma^-1. Pola sama di DistilBERT STS-B (softwhiten-0.75 0.8447 > whiten 0.8333). Prinsip: perlakuan optimal terhadap head bergantung pada DI MANA confusable set hidup — se-cluster (paraphrase mining: buang head) vs lintas-cluster (corpus retrieval: ratakan).
+
+### Temuan 4 — Sumbu-sumbu ini korpus-spesifik; tidak ada "rogue direction universal" di level kalimat-pooled
+
+- Disosiasi ganda silang domain: stats scifact -> STS-B: nihil (whiten -1.9pp); stats stsb -> SciFact: rusak (whiten 0.131 < base 0.165). Stats wikitext -> STS-B: nihil (max +1.1pp).
+- Subspace head antar korpus hampir ortogonal: top-1 PC scifact menangkap 0.4% variansi stsb (vs 13.4% top-1 sendiri); ratio 0.03-0.04.
+- Ablasi KOORDINAT (rogue dims Timkey & van Schijndel): nihil (+0.5pp max), overlap top-16 koordinat antar korpus 2/16. Fenomena hidup di basis PCA in-domain, bukan koordinat, bukan basis universal.
+- Margin PC0 di basis wikitext POSITIF (+0.06) — sumbu beracun adalah sumbu dominan MILIK DOMAIN EVAL.
+
+### Temuan 5 — Reinterpretasi v4: SIGReg = aproksimasi lossy & mahal dari realokasi spektral gratis
+
+- Bedah ckpt run9: SIGReg menekan persis subspace head baseline (fraksi variansi di top-16 PC baseline: 45.1% -> 16.3%; top-1: 13.4% -> 3.8%; mean_norm 7.25 -> 5.00). SIGReg-wikitext 0.7765 ~ ABTT-8 gratis (0.7841).
+- Suppression weight-space TRANSFER antar basis (wikitext->stsb +6pp) sementara PCA-wikitext tidak (+1pp) — menarik: training menemukan arah yang lebih general dari basis PCA korpus — tapi dengan harga catastrophic forgetting OOD (sudah difalsifikasi 2026-06-10).
+- Whitening DI ATAS ckpt SIGReg masih naik: 0.8371 (vs 0.8182 baseline+whiten) — SIGReg hanya realokasi parsial.
+- Paradoks eff_rank TERJAWAB: eff_rank lama diukur di val batch wikitext; di embedding STS-B dev eff_rank SIGReg justru NAIK (0.208 vs 0.170). Bukan paradoks — artefak domain pengukuran.
+
+### Kegagalan yang jujur dicatat
+
+Prediktor skalar M (margin-tertimbang-variansi) bekerja SANGAT baik dalam satu keluarga basis (Pearson +0.974, n=25 transform) tapi GAGAL lintas basis (Spearman -0.58): aproksimasi first-order dengan hard-negative tetap rusak ketika transform mengubah covariance eval set. "Hukum skalar universal" belum tercapai. Catatan nuansa: -cos_random rank-correlate +0.90 di zoo gabungan — tapi ini karena cos_random yang diukur di dev set ADALAH proxy dominasi head in-domain (kuantitas mekanisme kami); kegagalannya ada di kalibrasi (transform "isotropik sempurna" by cos_random masih span R@1 0.70-0.82) dan di preskripsi yang disesatkannya (whitening transfer, post-training distribution matching).
+
+### Status klaim & kekuatan bukti
+
+Multi-angle: 2 encoder (BERT, DistilBERT) x 2 eval (STS-B 264q, SciFact 300q) x 3 instrumen mekanistik independen (margin, cluster, rho) + 2 kontrol silang domain + ablasi koordinat. Semua deterministik/frozen (tidak ada noise training). Limitasi: n queries kecil (delta <3pp = noise), English-only, encoder MLM mean-pooled saja (model contrastive-trained BELUM diuji — open question baru), cluster via k-means bukan label genre gold, hard-negative fixed dari identity cosine.
+
+**Deliverable potensial**: arXiv note yang menggabungkan negative result v4 + mekanisme ini: "What makes embeddings retrievable? Reliable-but-anti-discriminative dominant directions, not anisotropy" — falsifikasi + mekanisme + preskripsi praktis (softwhiten-0.75 in-domain; perlakuan head tergantung task).

@@ -1,0 +1,84 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 13272.90it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+--- margin spectrum (per arah PC, dinormalisasi variansi) ---
+idx	signal/var	hardneg/var	margin/var
+0	1.1847	1.3547	-0.1700
+1	0.7218	0.7764	-0.0547
+2	0.5780	0.5152	0.0628
+3	0.6993	0.5788	0.1205
+4	0.6315	0.5698	0.0617
+5	0.6761	0.5104	0.1657
+6	0.6891	0.7169	-0.0278
+7	0.7851	0.7463	0.0388
+8	0.7863	0.6138	0.1725
+9	0.8326	0.7173	0.1154
+10	1.1102	1.0329	0.0773
+11	0.8484	0.6230	0.2255
+12	0.7399	0.4960	0.2439
+13	0.7317	0.6282	0.1034
+14	0.5682	0.3290	0.2392
+15	0.8997	0.5706	0.3292
+31	0.6669	0.2787	0.3882
+63	0.6656	0.1872	0.4784
+127	0.6747	0.1360	0.5387
+255	0.7539	0.1410	0.6128
+511	0.4724	0.0718	0.4006
+
+--- cluster probe (k-means k=8 di dev, sizes=[646, 308, 449, 359, 434, 211, 141, 452]) ---
+idx	between_var_ratio
+0	0.9005
+1	0.8031
+2	0.2996
+3	0.1711
+4	0.4614
+5	0.2186
+6	0.4781
+7	0.1808
+8	0.4335
+9	0.0658
+10	0.3779
+11	0.0519
+12	0.0937
+13	0.0946
+14	0.0904
+15	0.0973
+31	0.0442
+63	0.0112
+127	0.0137
+255	0.0208
+511	0.0056
+mean between-ratio: head(0-15)=0.3012  mid(16-255)=0.0254
+
+--- axis-aligned ablation (koordinat, bukan PC) ---
+[axis-drop-  1/stsb-train] pearson=0.5873  R@1=0.7197  MRR=0.7812
+[axis-drop-  2/stsb-train] pearson=0.5877  R@1=0.7197  MRR=0.7810
+[axis-drop-  4/stsb-train] pearson=0.5883  R@1=0.7197  MRR=0.7816
+[axis-drop-  8/stsb-train] pearson=0.5895  R@1=0.7159  MRR=0.7797
+[axis-drop- 16/stsb-train] pearson=0.5909  R@1=0.7197  MRR=0.7810
+[axis-drop- 32/stsb-train] pearson=0.5966  R@1=0.7235  MRR=0.7846
+[axis-drop- 64/stsb-train] pearson=0.6025  R@1=0.7235  MRR=0.7873
+[axis-drop-  1/wikitext  ] pearson=0.5873  R@1=0.7197  MRR=0.7812
+[axis-drop-  2/wikitext  ] pearson=0.5873  R@1=0.7273  MRR=0.7851
+[axis-drop-  4/wikitext  ] pearson=0.5872  R@1=0.7235  MRR=0.7833
+[axis-drop-  8/wikitext  ] pearson=0.5874  R@1=0.7235  MRR=0.7832
+[axis-drop- 16/wikitext  ] pearson=0.5887  R@1=0.7273  MRR=0.7853
+[axis-drop- 32/wikitext  ] pearson=0.5879  R@1=0.7273  MRR=0.7858
+[axis-drop- 64/wikitext  ] pearson=0.5884  R@1=0.7311  MRR=0.7875
+top-16 koordinat variansi: overlap stsb-train vs wikitext = 2/16
+  stsb-train: [308, 752, 287, 445, 399, 639, 521, 95, 411, 121, 168, 491, 577, 592, 604, 667]
+  wikitext  : [308, 467, 2, 333, 445, 432, 542, 75, 499, 564, 226, 505, 545, 197, 408, 228]
+
+Wrote spectral_margin.tsv

@@ -1,0 +1,108 @@
+Caching STS-B train pairs ...
+Wrote 5749 STS-B train pairs to C:\Users\neima\.cache\sigreg-post\stsb_train_pairs.json
+dev pairs: 1500 (gold>=4: 264)  |  train gold>=4 pairs: 1406
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 7106.51it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Encoding (baseline): dev, train-pos pairs, train-all sentences, wikitext stats ...
+Encoding (sigreg run9 checkpoint): dev + train-pos ...
+[base/stsb-train   /identity          ] pearson=0.5916  R@1=0.7159  R@5=0.8636  MRR=0.7782  cos_rand=0.5755  eff_rank=0.1699
+[base/stsb-train   /center            ] pearson=0.6384  R@1=0.7083  R@5=0.8712  MRR=0.7779  cos_rand=0.0335  eff_rank=0.1699
+[base/stsb-train   /proj-out-mu-dir   ] pearson=0.6478  R@1=0.7235  R@5=0.8788  MRR=0.7904  cos_rand=0.0336  eff_rank=0.1794
+[base/stsb-train   /abtt-1            ] pearson=0.6727  R@1=0.7500  R@5=0.8864  MRR=0.8116  cos_rand=0.0159  eff_rank=0.2265
+[base/stsb-train   /abtt-2            ] pearson=0.6985  R@1=0.7462  R@5=0.8864  MRR=0.8121  cos_rand=0.0098  eff_rank=0.2609
+[base/stsb-train   /abtt-4            ] pearson=0.7092  R@1=0.7727  R@5=0.9053  MRR=0.8337  cos_rand=0.0069  eff_rank=0.2777
+[base/stsb-train   /abtt-8            ] pearson=0.7308  R@1=0.7841  R@5=0.9242  MRR=0.8456  cos_rand=0.0057  eff_rank=0.3029
+[base/stsb-train   /abtt-16           ] pearson=0.7377  R@1=0.8182  R@5=0.9356  MRR=0.8708  cos_rand=0.0034  eff_rank=0.3456
+[base/stsb-train   /abtt-32           ] pearson=0.7470  R@1=0.8068  R@5=0.9508  MRR=0.8718  cos_rand=0.0024  eff_rank=0.3849
+[base/stsb-train   /abtt-64           ] pearson=0.7375  R@1=0.8068  R@5=0.9583  MRR=0.8695  cos_rand=0.0029  eff_rank=0.4203
+[base/stsb-train   /abtt-128          ] pearson=0.7224  R@1=0.8030  R@5=0.9508  MRR=0.8698  cos_rand=0.0017  eff_rank=0.4615
+[base/stsb-train   /abtt-256          ] pearson=0.7046  R@1=0.8106  R@5=0.9470  MRR=0.8723  cos_rand=0.0002  eff_rank=0.4652
+[base/stsb-train   /softwhiten-0.25   ] pearson=0.6998  R@1=0.7689  R@5=0.9242  MRR=0.8317  cos_rand=0.0192  eff_rank=0.3530
+[base/stsb-train   /softwhiten-0.5    ] pearson=0.7316  R@1=0.7992  R@5=0.9432  MRR=0.8594  cos_rand=0.0091  eff_rank=0.5583
+[base/stsb-train   /softwhiten-0.75   ] pearson=0.7378  R@1=0.8030  R@5=0.9621  MRR=0.8704  cos_rand=0.0037  eff_rank=0.6897
+[base/stsb-train   /whiten            ] pearson=0.7302  R@1=0.8182  R@5=0.9621  MRR=0.8805  cos_rand=0.0013  eff_rank=0.7185
+[base/stsb-train   /whiten-head-2     ] pearson=0.6868  R@1=0.7348  R@5=0.8864  MRR=0.8023  cos_rand=0.0176  eff_rank=0.2464
+[base/stsb-train   /whiten-tail-2     ] pearson=0.7296  R@1=0.8144  R@5=0.9621  MRR=0.8790  cos_rand=0.0031  eff_rank=0.7153
+[base/stsb-train   /whiten-head-8     ] pearson=0.6881  R@1=0.7462  R@5=0.8939  MRR=0.8106  cos_rand=0.0168  eff_rank=0.2482
+[base/stsb-train   /whiten-tail-8     ] pearson=0.7295  R@1=0.8144  R@5=0.9621  MRR=0.8796  cos_rand=0.0031  eff_rank=0.7153
+[base/stsb-train   /whiten-head-32    ] pearson=0.6803  R@1=0.7273  R@5=0.8712  MRR=0.7912  cos_rand=0.0157  eff_rank=0.1748
+[base/stsb-train   /whiten-tail-32    ] pearson=0.7275  R@1=0.8182  R@5=0.9621  MRR=0.8807  cos_rand=0.0030  eff_rank=0.7103
+[base/stsb-train   /whiten-head-128   ] pearson=0.7324  R@1=0.8030  R@5=0.9318  MRR=0.8594  cos_rand=0.0076  eff_rank=0.1947
+[base/stsb-train   /whiten-tail-128   ] pearson=0.7168  R@1=0.8220  R@5=0.9621  MRR=0.8825  cos_rand=0.0031  eff_rank=0.6670
+[base/stsb-train   /rho-cca           ] pearson=0.7359  R@1=0.8144  R@5=0.9659  MRR=0.8799  cos_rand=0.0021  eff_rank=0.7129
+[base/stsb-train   /rho-raw           ] pearson=0.6258  R@1=0.7008  R@5=0.8561  MRR=0.7701  cos_rand=0.0363  eff_rank=0.1369
+[base/stsb-train   /rho-select-whiten ] pearson=0.7302  R@1=0.8182  R@5=0.9621  MRR=0.8811  cos_rand=0.0013  eff_rank=0.7185
+[base/wikitext     /center            ] pearson=0.5752  R@1=0.7083  R@5=0.8674  MRR=0.7744  cos_rand=0.2779  eff_rank=0.1699
+[base/wikitext     /abtt-1            ] pearson=0.5760  R@1=0.7159  R@5=0.8712  MRR=0.7807  cos_rand=0.2776  eff_rank=0.1717
+[base/wikitext     /abtt-2            ] pearson=0.5761  R@1=0.7159  R@5=0.8674  MRR=0.7802  cos_rand=0.2779  eff_rank=0.1719
+[base/wikitext     /abtt-4            ] pearson=0.5761  R@1=0.7273  R@5=0.8712  MRR=0.7863  cos_rand=0.2787  eff_rank=0.1723
+[base/wikitext     /abtt-8            ] pearson=0.5773  R@1=0.7273  R@5=0.8712  MRR=0.7865  cos_rand=0.2789  eff_rank=0.1733
+[base/wikitext     /abtt-16           ] pearson=0.5756  R@1=0.7273  R@5=0.8598  MRR=0.7873  cos_rand=0.2603  eff_rank=0.1833
+[base/wikitext     /abtt-32           ] pearson=0.5640  R@1=0.7273  R@5=0.8523  MRR=0.7856  cos_rand=0.2640  eff_rank=0.1897
+[base/wikitext     /abtt-64           ] pearson=0.5734  R@1=0.7159  R@5=0.8447  MRR=0.7791  cos_rand=0.2442  eff_rank=0.1991
+[base/wikitext     /abtt-128          ] pearson=0.5445  R@1=0.6970  R@5=0.8485  MRR=0.7628  cos_rand=0.2478  eff_rank=0.2071
+[base/wikitext     /abtt-256          ] pearson=0.5172  R@1=0.6818  R@5=0.8258  MRR=0.7505  cos_rand=0.2651  eff_rank=0.2092
+[base/wikitext     /softwhiten-0.25   ] pearson=0.5662  R@1=0.7197  R@5=0.8333  MRR=0.7787  cos_rand=0.2697  eff_rank=0.2210
+[base/wikitext     /softwhiten-0.5    ] pearson=0.5493  R@1=0.7008  R@5=0.8409  MRR=0.7677  cos_rand=0.2710  eff_rank=0.2530
+[base/wikitext     /softwhiten-0.75   ] pearson=0.5316  R@1=0.6932  R@5=0.8409  MRR=0.7576  cos_rand=0.2798  eff_rank=0.2582
+[base/wikitext     /whiten            ] pearson=0.5169  R@1=0.6894  R@5=0.8333  MRR=0.7545  cos_rand=0.2916  eff_rank=0.2451
+[base/wikitext     /whiten-head-2     ] pearson=0.5751  R@1=0.7083  R@5=0.8636  MRR=0.7741  cos_rand=0.2779  eff_rank=0.1697
+[base/wikitext     /whiten-tail-2     ] pearson=0.5169  R@1=0.6894  R@5=0.8333  MRR=0.7545  cos_rand=0.2916  eff_rank=0.2451
+[base/wikitext     /whiten-head-8     ] pearson=0.5726  R@1=0.7083  R@5=0.8598  MRR=0.7732  cos_rand=0.2769  eff_rank=0.1639
+[base/wikitext     /whiten-tail-8     ] pearson=0.5169  R@1=0.6894  R@5=0.8333  MRR=0.7544  cos_rand=0.2916  eff_rank=0.2450
+[base/wikitext     /whiten-head-32    ] pearson=0.5796  R@1=0.6780  R@5=0.8485  MRR=0.7516  cos_rand=0.2885  eff_rank=0.1031
+[base/wikitext     /whiten-tail-32    ] pearson=0.5163  R@1=0.6894  R@5=0.8333  MRR=0.7544  cos_rand=0.2916  eff_rank=0.2446
+[base/wikitext     /whiten-head-128   ] pearson=0.5906  R@1=0.7121  R@5=0.8712  MRR=0.7856  cos_rand=0.2702  eff_rank=0.0921
+[base/wikitext     /whiten-tail-128   ] pearson=0.5116  R@1=0.6856  R@5=0.8295  MRR=0.7514  cos_rand=0.2926  eff_rank=0.2376
+[sigreg/stsb-train /identity          ] pearson=0.5817  R@1=0.7765  R@5=0.9318  MRR=0.8475  cos_rand=0.4349  eff_rank=0.2077
+[sigreg/stsb-train /center            ] pearson=0.6419  R@1=0.7841  R@5=0.9318  MRR=0.8493  cos_rand=0.0262  eff_rank=0.2077
+[sigreg/stsb-train /abtt-1            ] pearson=0.7061  R@1=0.7992  R@5=0.9508  MRR=0.8620  cos_rand=0.0094  eff_rank=0.2815
+[sigreg/stsb-train /abtt-2            ] pearson=0.7178  R@1=0.8144  R@5=0.9470  MRR=0.8717  cos_rand=0.0049  eff_rank=0.3123
+[sigreg/stsb-train /abtt-4            ] pearson=0.7300  R@1=0.7917  R@5=0.9508  MRR=0.8596  cos_rand=0.0058  eff_rank=0.3301
+[sigreg/stsb-train /abtt-8            ] pearson=0.7509  R@1=0.7992  R@5=0.9545  MRR=0.8668  cos_rand=0.0035  eff_rank=0.3525
+[sigreg/stsb-train /abtt-16           ] pearson=0.7580  R@1=0.8106  R@5=0.9659  MRR=0.8746  cos_rand=0.0030  eff_rank=0.3821
+[sigreg/stsb-train /abtt-32           ] pearson=0.7552  R@1=0.8106  R@5=0.9697  MRR=0.8797  cos_rand=0.0025  eff_rank=0.4151
+[sigreg/stsb-train /abtt-64           ] pearson=0.7490  R@1=0.8333  R@5=0.9735  MRR=0.8940  cos_rand=0.0025  eff_rank=0.4535
+[sigreg/stsb-train /abtt-128          ] pearson=0.7298  R@1=0.8220  R@5=0.9659  MRR=0.8838  cos_rand=0.0023  eff_rank=0.4951
+[sigreg/stsb-train /abtt-256          ] pearson=0.7085  R@1=0.8182  R@5=0.9621  MRR=0.8792  cos_rand=0.0009  eff_rank=0.4886
+[sigreg/stsb-train /softwhiten-0.25   ] pearson=0.7031  R@1=0.8182  R@5=0.9545  MRR=0.8768  cos_rand=0.0149  eff_rank=0.4003
+[sigreg/stsb-train /softwhiten-0.5    ] pearson=0.7343  R@1=0.8182  R@5=0.9697  MRR=0.8849  cos_rand=0.0074  eff_rank=0.6074
+[sigreg/stsb-train /softwhiten-0.75   ] pearson=0.7404  R@1=0.8258  R@5=0.9735  MRR=0.8893  cos_rand=0.0035  eff_rank=0.7459
+[sigreg/stsb-train /whiten            ] pearson=0.7328  R@1=0.8371  R@5=0.9659  MRR=0.8941  cos_rand=0.0020  eff_rank=0.7802
+[sigreg/stsb-train /whiten-head-2     ] pearson=0.7006  R@1=0.8030  R@5=0.9432  MRR=0.8645  cos_rand=0.0131  eff_rank=0.2868
+[sigreg/stsb-train /whiten-tail-2     ] pearson=0.7310  R@1=0.8333  R@5=0.9659  MRR=0.8919  cos_rand=0.0032  eff_rank=0.7771
+[sigreg/stsb-train /whiten-head-8     ] pearson=0.6864  R@1=0.7992  R@5=0.9356  MRR=0.8598  cos_rand=0.0137  eff_rank=0.2641
+[sigreg/stsb-train /whiten-tail-8     ] pearson=0.7313  R@1=0.8371  R@5=0.9659  MRR=0.8938  cos_rand=0.0031  eff_rank=0.7767
+[sigreg/stsb-train /whiten-head-32    ] pearson=0.6944  R@1=0.7803  R@5=0.9167  MRR=0.8451  cos_rand=0.0114  eff_rank=0.1843
+[sigreg/stsb-train /whiten-tail-32    ] pearson=0.7286  R@1=0.8220  R@5=0.9659  MRR=0.8857  cos_rand=0.0031  eff_rank=0.7705
+[sigreg/stsb-train /whiten-head-128   ] pearson=0.7419  R@1=0.7955  R@5=0.9432  MRR=0.8635  cos_rand=0.0060  eff_rank=0.2082
+[sigreg/stsb-train /whiten-tail-128   ] pearson=0.7173  R@1=0.8258  R@5=0.9621  MRR=0.8880  cos_rand=0.0032  eff_rank=0.7199
+[sigreg/stsb-train /rho-cca           ] pearson=0.7387  R@1=0.8371  R@5=0.9735  MRR=0.8954  cos_rand=0.0024  eff_rank=0.7728
+[sigreg/stsb-train /rho-raw           ] pearson=0.6189  R@1=0.7727  R@5=0.9167  MRR=0.8373  cos_rand=0.0304  eff_rank=0.1562
+[sigreg/stsb-train /rho-select-whiten ] pearson=0.7328  R@1=0.8333  R@5=0.9659  MRR=0.8921  cos_rand=0.0020  eff_rank=0.7802
+
+--- subspace: fraksi variansi di top-k PC baseline (stsb-train basis) ---
+k	frac_var_base	frac_var_sigreg
+1	0.1338	0.0384
+2	0.1973	0.0582
+4	0.2683	0.0769
+8	0.3513	0.1090
+16	0.4505	0.1629
+32	0.5613	0.2365
+64	0.6853	0.3496
+mean_norm: base 7.246  sigreg 4.998
+
+Wrote spectral_surgery.tsv (75 rows) + spectral_spectra.tsv
+Sanity ref: identity harus ~ R@1 0.7159, pearson 0.592; whiten/stsb-train ~ R@1 0.818, pearson 0.730 (sigreg_indomain.py); sigreg identity ~ R@1 0.7879.

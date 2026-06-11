@@ -1,10 +1,25 @@
-# Handoff — risetdasar (per 2026-06-10)
+# Handoff — risetdasar (per 2026-06-11)
 
 Dokumen handoff untuk pick-up sesi berikutnya. Baca ini dulu sebelum apapun. Konstitusi proyek: `wiki/manifesto.md` (posisi thesis v4 relatif manifesto: lihat seksi "Posisi terhadap manifesto" di `wiki/thesis.md`).
 
 ---
 
-## 1. State saat ini — TL;DR
+## 0. UPDATE 2026-06-11 — DISCOVERY: open question #7 TERJAWAB (spectral surgery)
+
+Satu hari pasca-falsifikasi v4, benang #7 ("apa yang membuat embedding retrievable") diserang langsung dan **terjawab pada level mekanisme** — temuan positif pertama proyek yang defensible. Detail penuh: `wiki/log.md` entri 2026-06-11 + `wiki/concepts/retrievability-spectrum.md`. Inti:
+
+1. **Gain "isotropi" di STS-B = fenomena 16/768 arah**: ABTT-16 in-domain == full whitening (R@1 0.8182, +10.2pp). Atribusi "isotropi" literatur salah level.
+2. **Mekanisme**: top PC = sumbu cluster/genre **reliabel (ρ PC0=0.94, tertinggi) tapi anti-diskriminatif (margin hard-negative PC0 = -0.17, NEGATIF)**, between-cluster ratio 0.90. Dominasi variansinya menenggelamkan mid-spectrum (margin +0.48) tempat diskriminasi hidup.
+3. **Task-dependence** (menjelaskan kontradiksi literatur): paraphrase mining → buang head; corpus retrieval (SciFact) → ABTT MERUSAK, ratakan saja: **softwhiten σ^-0.75 = 0.3408 nDCG@10 (rekor, > full whitening 0.3035)**.
+4. **Korpus-spesifik**: subspace head antar korpus ~ortogonal (ratio 0.03); disosiasi ganda silang domain; ablasi koordinat (Timkey) nihil → fenomena di basis PCA in-domain, bukan koordinat universal.
+5. **Reinterpretasi v4**: SIGReg = aproksimasi lossy mahal dari realokasi spektral gratis (ckpt run9 menekan subspace head baseline 45%→16%; hasil ≈ ABTT-8 gratis). Paradoks eff_rank terjawab (artefak domain pengukuran).
+6. **Replikasi**: BERT + DistilBERT, STS-B + SciFact, 3 instrumen mekanistik independen. Kegagalan jujur: prediktor skalar M gagal lintas basis (Spearman -0.58) — open question #10.
+
+Skrip: `experiments/spectral_{surgery,surgery_scifact,margin,crossdomain,headtohead,predictor,distilbert}.py`; data: `spectral_*.tsv`, `run_spectral_*.log` (committed). Open questions baru: #9 (apakah contrastive FT = realokasi spektral learned?), #10 (prediktor lintas-basis), #11 (jembatan generatif ke manifesto §4).
+
+---
+
+## 1. State per 2026-06-10 (sesi sebelumnya) — TL;DR
 
 **THESIS v4 (Path B) DITUTUP — FALSIFIED 2026-06-10 sore.** Kronologi satu hari penuh (detail di `wiki/log.md` dua entri terakhir):
 
@@ -72,6 +87,11 @@ D:\documents\risetdasar\
     ├── posthoc_baseline.py    (centering/whitening baselines — uji mean-shift)
     ├── sigreg_indomain.py     (fair in-domain: SIGReg vs whitening, fit STS-B train)
     ├── beir_eval.py           (BEIR SciFact nDCG@10; download via curl, BUKAN HF datasets)
+    ├── spectral_surgery.py    (2026-06-11: transform zoo + ρ spectrum + bedah ckpt SIGReg)
+    ├── spectral_surgery_scifact.py / spectral_margin.py / spectral_crossdomain.py
+    ├── spectral_headtohead.py / spectral_predictor.py / spectral_distilbert.py
+    ├── spectral_*.tsv         (data discovery 2026-06-11 — committed)
+    ├── run_spectral_*.log     (log eksperimen 2026-06-11 — committed)
     ├── results.tsv            (19 baris: run 1-10, posthoc, multi-seed, indomain, beir — committed)
     ├── run_*.log              (semua log eksperimen — committed)
     ├── runs/                  (checkpoints .pt: run9_repro_seed42, lam0_seed42 — gitignored, ada di disk)
@@ -157,17 +177,17 @@ Yang menggantikan: kalau menulis **arXiv note negative-result** (Opsi 2 di §6),
 
 ---
 
-## 6. Rekomendasi sesi berikutnya (post-falsifikasi, 2026-06-10 sore)
+## 6. Rekomendasi sesi berikutnya (post-discovery, 2026-06-11)
 
-~~Multi-seed~~ ✅, ~~whitening baseline~~ ✅, ~~fair in-domain~~ ✅, ~~BEIR~~ ✅ (SciFact) — semua selesai 2026-06-10; hasilnya memfalsifikasi v4. **Jangan lanjutkan optimisasi Path B.**
+~~Opsi 3 lama (kejar benang #7)~~ ✅ SELESAI 2026-06-11 — menghasilkan discovery (lihat §0).
 
-**Opsi 1 (recommended): mulai seleksi paradigma manifesto §4.** Kandidat dari manifesto: EBM/DBM modern, Modern Hopfield, predictive coding, sparse coding/SDM, Forward-Forward, NCA. Proses: pilih 2-3 → deep study + reimplementasi kecil (prinsip manifesto: "reimplement, jangan hanya baca") → satu bet terfokus. Kriteria seleksi manifesto §5: punya properti yang transformer fundamental lack; tractable di RTX 4080; bukan "transformer + X"; task di mana transformer known weak.
+**Opsi A (recommended, murah & berpotensi memperbesar klaim): uji open question #9** — encode STS-B/SciFact dengan 1-2 model sentence-transformers (mis. `all-MiniLM-L6-v2`, `all-mpnet-base-v2`), jalankan instrumen margin/cluster/ρ yang SUDAH ADA. Kalau model contrastive punya margin head ≥ 0 → "contrastive learning = learned task-aware spectral reallocation" → naikkan kelas paper dari "BERT quirk" ke "prinsip umum representasi". 1-2 jam kerja, instrumen tinggal pakai.
 
-**Opsi 2: tulis arXiv note negative result v4** (~"Post-training distribution matching does not beat post-hoc whitening"). Semua data sudah ada di results.tsv + log. Deliverable manifesto horizon 1-2 thn; juga melatih pipeline menulis.
+**Opsi B: tulis arXiv note gabungan** — falsifikasi v4 + mekanisme retrievability + preskripsi praktis ("What makes embeddings retrievable? Reliable-but-anti-discriminative dominant directions, not anisotropy"). Semua data committed; bahan di log 2026-06-10 + 2026-06-11. Jauh lebih kuat daripada negative-result note saja.
 
-**Opsi 3: kejar benang riset dasar dari kuburan v4** (open-questions #7-8): spectrum plots + rogue-dimension ablation untuk menjawab "apa yang membuat embedding retrievable" — berpotensi mengoreksi cerita isotropi literatur. Murah (semua checkpoint ada di `runs/`).
+**Opsi C: seleksi paradigma manifesto §4** (EBM/Hopfield/predictive-coding/sparse-coding/FF/NCA) — bisa lewat jembatan open question #11 (representasi yang menata sumbu dominannya selaras task secara native).
 
-Catatan: Opsi 3 bisa jadi bagian dari Opsi 2 (memperkuat note), dan keduanya bisa paralel dengan studi Opsi 1.
+Urutan natural: A dulu (memperkuat/memperluas), lalu B (menulis), C paralel sebagai studi.
 
 ---
 
@@ -222,4 +242,6 @@ train.main()
 
 ## 9. Handoff prompt (satu paragraf)
 
-> Saya lanjutkan proyek "risetdasar" — eksplorasi ML riset dasar non-LLM inspired Karpathy+LeCun (konstitusi: `wiki/manifesto.md`). **Thesis v4 (SIGReg post-training on BERT) sudah DITUTUP — FALSIFIED 2026-06-10** setelah hari penuh eksperimen: efek STS-B-nya nyata (kausal via ablation λ=0, robust +6.5pp ± 0.5 lintas 5 seed, bukan artefak mean-shift), TAPI whitening post-hoc mendominasi di semua rezim — in-domain whitening gratis ≥ SIGReg (R@1 0.818 vs 0.811, Pearson 0.730 vs 0.646), dan di BEIR SciFact post-training apa pun di wikitext menghancurkan retrieval via catastrophic forgetting (SIGReg 0.076, λ=0 0.047, vs baseline 0.165; whitening aman karena invertible). Baca `D:\documents\risetdasar\HANDOFF.md` untuk state lengkap, `wiki/log.md` dua entri 2026-06-10 untuk kronologi+tabel, `wiki/thesis.md` (status CLOSED-FALSIFIED) untuk post-mortem. Pilihan kerja sesi ini (HANDOFF §6): (1) mulai seleksi paradigma manifesto §4 (EBM/Hopfield/predictive-coding/sparse-coding/FF/NCA — deep study + reimplementasi kecil 2-3 kandidat); (2) tulis arXiv note negative result v4 (data lengkap di `experiments/results.tsv`); (3) kejar benang riset dasar dari kuburan v4 (`wiki/open-questions.md` #7-8): "apa yang sebenarnya membuat embedding retrievable" (spectrum plots + rogue-dimension ablation; checkpoints di `experiments/runs/`) dan "lossy vs invertible adaptation". Pelajaran proses yang wajib dibawa: bandingkan vs baseline post-hoc termurah sejak hari pertama; eval OOD sejak awal; jangan percaya satu metrik proxy (cos_random didominasi komponen mean); bf16 training non-deterministic (same-seed variance ≈ antar-seed). DeepSeek API key di `raw/.env.txt` via `consultations/consult.py`; Playwright buat Gemini Pro kalau perlu triangulasi.
+> Saya lanjutkan proyek "risetdasar" — eksplorasi ML riset dasar non-LLM inspired Karpathy+LeCun (konstitusi: `wiki/manifesto.md`). **State 2026-06-11: thesis v4 falsified & ditutup (2026-06-10), TAPI benang dari kuburannya menghasilkan DISCOVERY — open question #7 terjawab**: yang membuat embedding retrievable bukan isotropi melainkan penanganan ~16 arah PC dominan in-domain yang reliabel-tapi-anti-diskriminatif (sumbu cluster/genre; margin hard-negative PC0 negatif padahal ρ tertinggi); perlakuan optimal task-dependent (paraphrase: buang head / corpus retrieval: softwhiten σ^-0.75 > full whitening, rekor SciFact 0.3408); sumbu korpus-spesifik (bukan rogue dims universal); SIGReg v4 ternyata aproksimasi lossy mahal dari realokasi spektral gratis ini. Baca `HANDOFF.md` §0, `wiki/log.md` entri 2026-06-11, `wiki/concepts/retrievability-spectrum.md`. Instrumen siap pakai: `experiments/spectral_*.py`. Kerja berikutnya (HANDOFF §6): (A) uji #9 — apakah model contrastive (sentence-transformers) sudah melakukan realokasi ini (margin head ≥ 0?) — instrumen tinggal pakai; (B) tulis arXiv note gabungan falsifikasi+mekanisme; (C) seleksi paradigma manifesto §4, bisa via jembatan #11. Konteks lama (v4, falsifikasi):
+
+> Thesis v4 (SIGReg post-training on BERT) DITUTUP — FALSIFIED 2026-06-10 setelah hari penuh eksperimen: efek STS-B-nya nyata (kausal via ablation λ=0, robust +6.5pp ± 0.5 lintas 5 seed, bukan artefak mean-shift), TAPI whitening post-hoc mendominasi di semua rezim — in-domain whitening gratis ≥ SIGReg (R@1 0.818 vs 0.811, Pearson 0.730 vs 0.646), dan di BEIR SciFact post-training apa pun di wikitext menghancurkan retrieval via catastrophic forgetting (SIGReg 0.076, λ=0 0.047, vs baseline 0.165; whitening aman karena invertible). Baca `D:\documents\risetdasar\HANDOFF.md` untuk state lengkap, `wiki/log.md` dua entri 2026-06-10 untuk kronologi+tabel, `wiki/thesis.md` (status CLOSED-FALSIFIED) untuk post-mortem. Pilihan kerja sesi ini (HANDOFF §6): (1) mulai seleksi paradigma manifesto §4 (EBM/Hopfield/predictive-coding/sparse-coding/FF/NCA — deep study + reimplementasi kecil 2-3 kandidat); (2) tulis arXiv note negative result v4 (data lengkap di `experiments/results.tsv`); (3) kejar benang riset dasar dari kuburan v4 (`wiki/open-questions.md` #7-8): "apa yang sebenarnya membuat embedding retrievable" (spectrum plots + rogue-dimension ablation; checkpoints di `experiments/runs/`) dan "lossy vs invertible adaptation". Pelajaran proses yang wajib dibawa: bandingkan vs baseline post-hoc termurah sejak hari pertama; eval OOD sejak awal; jangan percaya satu metrik proxy (cos_random didominasi komponen mean); bf16 training non-deterministic (same-seed variance ≈ antar-seed). DeepSeek API key di `raw/.env.txt` via `consultations/consult.py`; Playwright buat Gemini Pro kalau perlu triangulasi.
