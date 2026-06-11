@@ -40,7 +40,7 @@ Empat prediksi terkonfirmasi pada all-MiniLM-L6-v2 + all-mpnet-base-v2: margin h
 ## Open problems yang dibuka
 
 - Prediktor skalar lintas-basis untuk efek transform (versi first-order gagal, Spearman -0.58 cross-family) — butuh memodelkan perubahan covariance eval di bawah transform.
-- **#12 — dekomposisi gap contrastive**: realokasi post-hoc hanya menjelaskan sebagian gap BERT→MiniLM (0.165→0.341 dari 0.647 di SciFact); sisanya realokasi non-diagonal atau fitur baru? Uji kausal: contrastive reallocator linear penuh di atas BERT beku.
+- **#12 — dekomposisi gap contrastive (TERJAWAB SEBAGIAN 2026-06-11 malam)**: W linear di atas BERT beku + 1.1K pasangan gold STS-B = R@1 0.8409 (**81% gap BERT→MiniLM tertutup**; fitur sudah ada, alokasi yang dipelajari) dan OOD-neutral meski cond(W)=5.5e4 (vs SIGReg weight-training -8.9pp — keamanan struktural fitur beku). Pasangan generik wikitext-span GAGAL (≈ shuffled control) → **kualitas pasangan (struktur confusable) = binding constraint, bukan kapasitas linear**. Sisa: #13 gap corpus-retrieval (SciFact 0.341 vs 0.647).
 - Versi unsupervised dari margin spectrum (hard negative tanpa label).
 - Hubungan formal dengan CCA/probabilistic CCA (ρ-weighted whitening ≈ diagonal CCA; empiris setara whitening, tidak lebih baik).
 

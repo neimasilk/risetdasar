@@ -1,0 +1,6 @@
+variant	scifact_ndcg10	stsb_r1
+identity	0.1649	0.7159
+W-full/title-abstract/seed0	0.4200	0.7576
+W-full/title-abstract/seed1	0.4265	0.7652
+W-full/title-abstract/seed2	0.4161	0.7538
+W-full/SHUFFLED/seed0	0.2253	0.7121

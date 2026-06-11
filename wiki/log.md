@@ -572,3 +572,46 @@ P4 paling informatif: sumbu cluster/genre TIDAK dibuang oleh contrastive trainin
 **Prinsip umum (status: terkonfirmasi 4 encoder x 2 task):** kualitas retrieval embedding space ditentukan oleh keselarasan antara alokasi variansi dan profil margin diskriminatif lintas spektrum. Encoder MLM salah alokasi (sumbu dominan = anti-diskriminatif terhadap confusables); realokasi post-hoc memperbaikinya in-domain; contrastive training MEMPELAJARI realokasi ini secara general — dan ini kemungkinan bagian besar dari kenapa sentence-transformers bekerja. Angka pendukung: gap BERT->MiniLM SciFact identity 0.165 -> 0.647; bagian yang bisa ditiru post-hoc in-domain hanya sampai 0.341 — sisanya realokasi learned (+ fitur yang lebih baik; dekomposisi persisnya = pertanyaan lanjutan).
 
 Limitasi tambahan: 2 model contrastive dari keluarga sentence-transformers yang sama (distilasi/training mirip); belum diuji E5/GTE/BGE; klaim "kenapa SBERT bekerja" masih korelasional (belum ada intervensi kausal pada training).
+
+## [2026-06-11, malam] eksperimen | #12 uji kausal: fitur sudah ada di BERT beku, alokasi yang hilang — dan kualitas pasangan adalah constraint-nya
+
+`spectral_reallocator.py` — W=I+dW linear (768x768) di atas BERT BEKU, InfoNCE in-batch tau=0.05, early-stop val. Desain 2x2: kualitas pasangan (topikal-generik vs parafrase-grade) x eval (STS-B vs SciFact). Kontrol: shuffled positives, 3 seed, ablasi diagonal-PCA.
+
+| varian | STS-B R@1 | Pearson | SciFact nDCG@10 |
+|---|---|---|---|
+| identity | 0.7159 | 0.5916 | 0.1649 |
+| W-full, 32K wikitext span pairs (3 seed) | 0.7197-0.7273 | ~0.61 | 0.1547-0.1628 |
+| W-full, SHUFFLED control | 0.7121 | 0.6026 | 0.1768 |
+| W-diagPCA, wiki pairs | 0.7235 | 0.5827 | 0.1621 |
+| **W-full, 1.1K STS-B gold pairs** | **0.8409** | **0.7542** | 0.1627 |
+| (ref: whitening in-domain) | 0.8182 | 0.7302 | — |
+| (ref: MiniLM) | 0.8712 | 0.8697 | 0.6469 |
+
+**Temuan A — pasangan generik GAGAL**: wiki-span InfoNCE = nol di kedua eval (≈ shuffled control; tanda tangan spektral nyaris tak berubah: frac16 0.450->0.486, margin PC0 -0.170->-0.152). Diagnosis: in-batch negatives dari korpus sempit terlalu mudah — sumbu topik dominan sudah memisahkan pasangan, tidak ada tekanan belajar realokasi. (Caveat: wikitext-2 kecil & homogen; belum membuktikan pasangan generik skala besar/diverse gagal — MiniLM pakai 1B+ pairs.)
+
+**Temuan B — pasangan parafrase-grade + linear beku = 81% gap tertutup**: 1.1K pasangan gold cukup untuk R@1 0.8409 = menutup (0.841-0.716)/(0.871-0.716) ≈ **81% gap BERT->MiniLM** dengan 590K parameter linear, encoder TIDAK disentuh. vs whitening 0.8182: +2.3pp, DALAM noise (n=264) — klaim yang defensible adalah fraksi gap & "fitur sudah ada", BUKAN "beat whitening".
+
+**Temuan C — keamanan OOD struktural termanifestasi**: cond(W)=55K (agresif) tapi SciFact 0.1627 ≈ identity (-0.2pp); bandingkan SIGReg post-training: -8.9pp. Adaptasi pada FITUR BEKU aggressive-in-domain, neutral-OOD; adaptasi BOBOT mild pun katastrofik. (Memperkuat open-question #8 lossy-vs-invertible dengan data poin baru.)
+
+**Yang TIDAK tertutup**: gap SciFact (in-domain post-hoc 0.341 vs MiniLM 0.647) — tidak ada peta linear yang dicoba menyentuhnya (tidak ada pasangan saintifik di setup ini). Terbuka: pasangan in-domain SciFact, hard-negative mining, atau nonlinearitas genuine.
+
+**Status #12: TERJAWAB SEBAGIAN** — sufficiency linear terbukti untuk paraphrase-retrieval (fitur ada, alokasi yang dipelajari); kualitas pasangan = binding constraint; dekomposisi gap corpus-retrieval masih terbuka.
+
+## [2026-06-11, malam #2] eksperimen | #13a: pasangan unsupervised in-domain + linear beku menutup 53% gap corpus-retrieval
+
+`spectral_realloc_scifact.py` — W linear di atas BERT beku, pasangan (judul, abstrak) 5.2K dokumen korpus SciFact sendiri (inverse-cloze-style; TANPA qrels/queries — level akses = whitening in-domain).
+
+| varian | SciFact nDCG@10 | STS-B R@1 |
+|---|---|---|
+| identity | 0.1649 | 0.7159 |
+| post-hoc unsupervised terbaik (softwhiten-0.75 in-domain) | 0.3408 | — |
+| W shuffled control | 0.2253 | 0.7121 |
+| **W title-abstract (3 seed)** | **0.4161-0.4265 (mean 0.421)** | 0.754-0.765 |
+| MiniLM | 0.6469 | 0.8712 |
+
+1. **53% gap BERT->MiniLM tertutup** ((0.421-0.165)/(0.647-0.165)) unsupervised, frozen, linear — +8pp di atas post-hoc terbaik (jauh di atas noise +-2.6pp). Cerita "kualitas pasangan = binding constraint" terkonfirmasi di KEDUA task: STS-B butuh pasangan parafrase-grade, SciFact butuh pasangan confusable in-domain; keduanya cukup LINEAR di atas fitur beku.
+2. **Dekomposisi shuffled**: 0.165->0.225 dari penyelarasan generik judul/abstrak (positif acak pun menyelaraskan subspace); 0.225->0.421 dari struktur pasangan genuine (+19.5pp).
+3. **Transfer lintas domain yang tidak dimiliki PCA**: W-scifact MENAIKKAN STS-B +4-5pp (PCA-stats scifact di STS-B: ~0). Realokasi learned lebih general dari basis PCA korpus — pola yang sama dengan SIGReg weight-training (+6pp transfer) TAPI tanpa catastrophic forgetting (di sini malah naik di kedua eval). Jembatan baru untuk open-question #8.
+4. Sisa gap (0.421->0.647, ~47%): skala/diversitas pasangan, hard negatives, atau nonlinearitas genuine — terbuka (#13b/c).
+
+Tangga dekomposisi final SciFact: 0.165 (identity) -> 0.187 (whiten-wiki) -> 0.219 (abtt-64-wiki) -> 0.225 (W-shuffled) -> 0.304 (whiten-in-domain) -> 0.341 (softwhiten-0.75) -> 0.421 (W title-abstract) -> 0.647 (MiniLM).

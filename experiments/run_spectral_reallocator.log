@@ -1,0 +1,41 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 8291.36it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading cached pair embeddings ...
+Encoding eval sets + stats ...
+[identity/scifact] SciFact nDCG@10: 0.1649  (n=300 queries)
+[identity                    ] STS-B R@1=0.7159 pearson=0.5916  SciFact nDCG@10=0.1649
+  (seed 0: val 4.6695 @ 700 steps, cond(W)=581.7)
+[W-full/wiki-pairs/seed0/scifact] SciFact nDCG@10: 0.1628  (n=300 queries)
+[W-full/wiki-pairs/seed0     ] STS-B R@1=0.7197 pearson=0.6084  SciFact nDCG@10=0.1628
+  (seed 1: val 4.6725 @ 700 steps, cond(W)=519.8)
+[W-full/wiki-pairs/seed1/scifact] SciFact nDCG@10: 0.1618  (n=300 queries)
+[W-full/wiki-pairs/seed1     ] STS-B R@1=0.7197 pearson=0.6076  SciFact nDCG@10=0.1618
+  (seed 2: val 4.6663 @ 700 steps, cond(W)=499.1)
+[W-full/wiki-pairs/seed2/scifact] SciFact nDCG@10: 0.1547  (n=300 queries)
+[W-full/wiki-pairs/seed2     ] STS-B R@1=0.7273 pearson=0.6112  SciFact nDCG@10=0.1547
+[W-diagPCA/wiki-pairs/seed0/scifact] SciFact nDCG@10: 0.1621  (n=300 queries)
+[W-diagPCA/wiki-pairs/seed0  ] STS-B R@1=0.7235 pearson=0.5827  SciFact nDCG@10=0.1621
+[W-full/SHUFFLED/seed0/scifact] SciFact nDCG@10: 0.1768  (n=300 queries)
+[W-full/SHUFFLED/seed0       ] STS-B R@1=0.7121 pearson=0.6026  SciFact nDCG@10=0.1768
+  (stsb-pairs: val 0.3437 @ 3000 steps, cond(W)=55295.4)
+[W-full/stsb-gold-pairs/seed0/scifact] SciFact nDCG@10: 0.1627  (n=300 queries)
+[W-full/stsb-gold-pairs/seed0] STS-B R@1=0.8409 pearson=0.7542  SciFact nDCG@10=0.1627
+
+--- mekanisme: tanda tangan spektral W-full/wiki-pairs/seed0 ---
+[identity    ] frac_var top-16=0.450  margin PC0=-0.170  head(0:4)=-0.010  mid(16:256)=+0.482
+[W-full-wiki ] frac_var top-16=0.486  margin PC0=-0.152  head(0:4)=+0.022  mid(16:256)=+0.473
+
+Wrote spectral_reallocator.tsv
+Tangga referensi: post-hoc transfer terbaik scifact 0.2185 (abtt-64-wiki) / stsb 0.7311; in-domain 0.3408/0.8182; MiniLM 0.6469/0.8712.

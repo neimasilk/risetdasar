@@ -1,0 +1,32 @@
+5177 pasangan (judul, abstrak)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 12761.12it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Encoding ...
+[identity/scifact] SciFact nDCG@10: 0.1649  (n=300 queries)
+[identity                      ] SciFact=0.1649  STS-B R@1=0.7159
+  (seed 0: val 0.7784 @ 1600 steps, cond(W)=460298.5)
+[W-full/title-abstract/seed0/scifact] SciFact nDCG@10: 0.4200  (n=300 queries)
+[W-full/title-abstract/seed0   ] SciFact=0.4200  STS-B R@1=0.7576
+  (seed 1: val 0.7826 @ 2400 steps, cond(W)=101854.7)
+[W-full/title-abstract/seed1/scifact] SciFact nDCG@10: 0.4265  (n=300 queries)
+[W-full/title-abstract/seed1   ] SciFact=0.4265  STS-B R@1=0.7652
+  (seed 2: val 0.7782 @ 1800 steps, cond(W)=35699.8)
+[W-full/title-abstract/seed2/scifact] SciFact nDCG@10: 0.4161  (n=300 queries)
+[W-full/title-abstract/seed2   ] SciFact=0.4161  STS-B R@1=0.7538
+[W-full/SHUFFLED/seed0/scifact] SciFact nDCG@10: 0.2253  (n=300 queries)
+[W-full/SHUFFLED/seed0         ] SciFact=0.2253  STS-B R@1=0.7121
+
+Wrote spectral_realloc_scifact.tsv
+Referensi: whiten in-domain 0.3035; softwhiten-0.75 0.3408; MiniLM 0.6469.

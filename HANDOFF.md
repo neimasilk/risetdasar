@@ -14,9 +14,10 @@ Satu hari pasca-falsifikasi v4, benang #7 ("apa yang membuat embedding retrievab
 4. **Korpus-spesifik**: subspace head antar korpus ~ortogonal (ratio 0.03); disosiasi ganda silang domain; ablasi koordinat (Timkey) nihil → fenomena di basis PCA in-domain, bukan koordinat universal.
 5. **Reinterpretasi v4**: SIGReg = aproksimasi lossy mahal dari realokasi spektral gratis (ckpt run9 menekan subspace head baseline 45%→16%; hasil ≈ ABTT-8 gratis). Paradoks eff_rank terjawab (artefak domain pengukuran).
 6. **Replikasi**: BERT + DistilBERT, STS-B + SciFact, 3 instrumen mekanistik independen. Kegagalan jujur: prediktor skalar M gagal lintas basis (Spearman -0.58) — open question #10.
-7. **Sore — #9 TERJAWAB: contrastive training = learned spectral reallocation.** MiniLM+MPNet: margin head ≥ 0, dominasi top-16 45%→24-29%, post-hoc tidak menolong lagi, ρ & between-cluster head tetap tinggi → **reallocation, bukan removal**. Prinsip umum terkonfirmasi 4 encoder × 2 task: kualitas retrieval = keselarasan alokasi variansi dengan profil margin diskriminatif. Pertanyaan kausal lanjutan → #12 (contrastive reallocator linear di atas BERT beku — dekomposisi gap).
+7. **Sore — #9 TERJAWAB: contrastive training = learned spectral reallocation.** MiniLM+MPNet: margin head ≥ 0, dominasi top-16 45%→24-29%, post-hoc tidak menolong lagi, ρ & between-cluster head tetap tinggi → **reallocation, bukan removal**. Prinsip umum terkonfirmasi 4 encoder × 2 task: kualitas retrieval = keselarasan alokasi variansi dengan profil margin diskriminatif.
+8. **Malam — #12/#13a uji kausal (W linear di atas BERT BEKU, InfoNCE)**: (a) pasangan parafrase-grade 1.1K → STS-B R@1 **0.8409 (81% gap BERT→MiniLM tertutup)**, OOD-neutral meski cond(W)=5.5e4; (b) pasangan generik wikitext-span GAGAL (≈ shuffled) → **kualitas pasangan (struktur confusable) = binding constraint, bukan kapasitas linear**; (c) pasangan judul↔abstrak unsupervised SciFact → **0.421 nDCG@10 (53% gap; +8pp di atas post-hoc terbaik)** + transfer positif ke STS-B (+4-5pp) yang tidak dimiliki PCA-stats. Kesimpulan kausal: **fitur untuk retrieval level-SBERT sudah ada di BERT beku; yang dipelajari contrastive training adalah ALOKASI**; sisa gap (~47% SciFact) = skala/diversitas pasangan, hard negatives, atau nonlinearitas (#13b/c).
 
-Skrip: `experiments/spectral_{surgery,surgery_scifact,margin,crossdomain,headtohead,predictor,distilbert,contrastive}.py`; data: `spectral_*.tsv`, `run_spectral_*.log` (committed). Open questions: #9 ✅, #10 (prediktor lintas-basis), #11 (jembatan generatif ke manifesto §4), #12 (dekomposisi gap contrastive, uji kausal).
+Skrip: `experiments/spectral_{surgery,surgery_scifact,margin,crossdomain,headtohead,predictor,distilbert,contrastive,reallocator,realloc_scifact}.py`; data: `spectral_*.tsv`, `run_spectral_*.log` (committed). **Draft paper: `paper/draft-retrievability.md`** (semua angka terisi; tinggal figures + related work + LaTeX). Open questions: #7 ✅ #9 ✅ #12 ✅(sebagian) #13a ✅; tersisa #10 (prediktor lintas-basis), #11 (jembatan generatif manifesto §4), #13b/c (sisa gap corpus-retrieval), #8 (lossy-vs-invertible, diperkaya data poin baru).
 
 ---
 
@@ -182,15 +183,15 @@ Yang menggantikan: kalau menulis **arXiv note negative-result** (Opsi 2 di §6),
 
 ~~Opsi 3 lama (kejar benang #7)~~ ✅ SELESAI 2026-06-11 — menghasilkan discovery (lihat §0).
 
-~~Opsi A (uji #9)~~ ✅ SELESAI 2026-06-11 sore — terkonfirmasi, prinsip umum (lihat §0.7).
+~~Opsi A (uji #9)~~ ✅, ~~Opsi B2 (uji kausal #12 + #13a)~~ ✅ — SELESAI 2026-06-11 (lihat §0.7-0.8).
 
-**Opsi B (recommended): tulis arXiv note gabungan** — falsifikasi v4 + mekanisme retrievability + contrastive-as-reallocation + preskripsi praktis ("What makes embeddings retrievable? Reliable-but-anti-discriminative dominant directions, not anisotropy"). Semua data committed; bahan di log 2026-06-10 + 2026-06-11 (2 entri). Dengan #9, klaimnya prinsip umum, bukan BERT quirk.
+**Opsi B (recommended): selesaikan arXiv note** — draft sudah ada di `paper/draft-retrievability.md` dengan SEMUA angka terisi (6 findings + causal §7d-e). Tersisa: Figure 1 (margin/ρ/cluster spectra BERT vs MiniLM), Figure 2 (ABTT sweep STS-B vs SciFact), related work paragraf (nada hormat: koreksi atribusi Gao/Mu/Su/Timkey, bukan strawman), konversi LaTeX, cek silang semua angka vs TSV.
 
-**Opsi B2 (uji kausal #12, memperkuat note secara substansial)**: latih reallocator LINEAR penuh (bukan diagonal-PCA) di atas BERT BEKU dengan contrastive loss kecil — kalau menutup sebagian besar gap 0.341→0.647 di SciFact, klaim "fitur sudah ada, alokasinya yang salah" jadi kausal. Infra train.py reusable; 1 sesi kerja.
+**Opsi B3 (opsional, memperkuat)**: #13b hard-negative mining pada wiki pairs (diagnosis kegagalan generic pairs — in-batch negatives terlalu mudah; murah, infra ada) dan/atau 1 model contrastive non-SBERT-family (E5/BGE) untuk merontokkan caveat "satu keluarga model".
 
 **Opsi C: seleksi paradigma manifesto §4** (EBM/Hopfield/predictive-coding/sparse-coding/FF/NCA) — bisa lewat jembatan open question #11 (representasi yang menata sumbu dominannya selaras task secara native).
 
-Urutan natural: B2 dulu (uji kausal murah, memperkuat), lalu B (menulis), C paralel sebagai studi.
+Urutan natural: B (menulis — momentum data masih hangat), B3 selingan murah, C sesudahnya.
 
 ---
 
