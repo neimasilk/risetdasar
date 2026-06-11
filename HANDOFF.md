@@ -14,8 +14,9 @@ Satu hari pasca-falsifikasi v4, benang #7 ("apa yang membuat embedding retrievab
 4. **Korpus-spesifik**: subspace head antar korpus ~ortogonal (ratio 0.03); disosiasi ganda silang domain; ablasi koordinat (Timkey) nihil → fenomena di basis PCA in-domain, bukan koordinat universal.
 5. **Reinterpretasi v4**: SIGReg = aproksimasi lossy mahal dari realokasi spektral gratis (ckpt run9 menekan subspace head baseline 45%→16%; hasil ≈ ABTT-8 gratis). Paradoks eff_rank terjawab (artefak domain pengukuran).
 6. **Replikasi**: BERT + DistilBERT, STS-B + SciFact, 3 instrumen mekanistik independen. Kegagalan jujur: prediktor skalar M gagal lintas basis (Spearman -0.58) — open question #10.
+7. **Sore — #9 TERJAWAB: contrastive training = learned spectral reallocation.** MiniLM+MPNet: margin head ≥ 0, dominasi top-16 45%→24-29%, post-hoc tidak menolong lagi, ρ & between-cluster head tetap tinggi → **reallocation, bukan removal**. Prinsip umum terkonfirmasi 4 encoder × 2 task: kualitas retrieval = keselarasan alokasi variansi dengan profil margin diskriminatif. Pertanyaan kausal lanjutan → #12 (contrastive reallocator linear di atas BERT beku — dekomposisi gap).
 
-Skrip: `experiments/spectral_{surgery,surgery_scifact,margin,crossdomain,headtohead,predictor,distilbert}.py`; data: `spectral_*.tsv`, `run_spectral_*.log` (committed). Open questions baru: #9 (apakah contrastive FT = realokasi spektral learned?), #10 (prediktor lintas-basis), #11 (jembatan generatif ke manifesto §4).
+Skrip: `experiments/spectral_{surgery,surgery_scifact,margin,crossdomain,headtohead,predictor,distilbert,contrastive}.py`; data: `spectral_*.tsv`, `run_spectral_*.log` (committed). Open questions: #9 ✅, #10 (prediktor lintas-basis), #11 (jembatan generatif ke manifesto §4), #12 (dekomposisi gap contrastive, uji kausal).
 
 ---
 
@@ -181,13 +182,15 @@ Yang menggantikan: kalau menulis **arXiv note negative-result** (Opsi 2 di §6),
 
 ~~Opsi 3 lama (kejar benang #7)~~ ✅ SELESAI 2026-06-11 — menghasilkan discovery (lihat §0).
 
-**Opsi A (recommended, murah & berpotensi memperbesar klaim): uji open question #9** — encode STS-B/SciFact dengan 1-2 model sentence-transformers (mis. `all-MiniLM-L6-v2`, `all-mpnet-base-v2`), jalankan instrumen margin/cluster/ρ yang SUDAH ADA. Kalau model contrastive punya margin head ≥ 0 → "contrastive learning = learned task-aware spectral reallocation" → naikkan kelas paper dari "BERT quirk" ke "prinsip umum representasi". 1-2 jam kerja, instrumen tinggal pakai.
+~~Opsi A (uji #9)~~ ✅ SELESAI 2026-06-11 sore — terkonfirmasi, prinsip umum (lihat §0.7).
 
-**Opsi B: tulis arXiv note gabungan** — falsifikasi v4 + mekanisme retrievability + preskripsi praktis ("What makes embeddings retrievable? Reliable-but-anti-discriminative dominant directions, not anisotropy"). Semua data committed; bahan di log 2026-06-10 + 2026-06-11. Jauh lebih kuat daripada negative-result note saja.
+**Opsi B (recommended): tulis arXiv note gabungan** — falsifikasi v4 + mekanisme retrievability + contrastive-as-reallocation + preskripsi praktis ("What makes embeddings retrievable? Reliable-but-anti-discriminative dominant directions, not anisotropy"). Semua data committed; bahan di log 2026-06-10 + 2026-06-11 (2 entri). Dengan #9, klaimnya prinsip umum, bukan BERT quirk.
+
+**Opsi B2 (uji kausal #12, memperkuat note secara substansial)**: latih reallocator LINEAR penuh (bukan diagonal-PCA) di atas BERT BEKU dengan contrastive loss kecil — kalau menutup sebagian besar gap 0.341→0.647 di SciFact, klaim "fitur sudah ada, alokasinya yang salah" jadi kausal. Infra train.py reusable; 1 sesi kerja.
 
 **Opsi C: seleksi paradigma manifesto §4** (EBM/Hopfield/predictive-coding/sparse-coding/FF/NCA) — bisa lewat jembatan open question #11 (representasi yang menata sumbu dominannya selaras task secara native).
 
-Urutan natural: A dulu (memperkuat/memperluas), lalu B (menulis), C paralel sebagai studi.
+Urutan natural: B2 dulu (uji kausal murah, memperkuat), lalu B (menulis), C paralel sebagai studi.
 
 ---
 

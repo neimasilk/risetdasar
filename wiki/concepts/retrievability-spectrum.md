@@ -33,10 +33,14 @@ status: temuan internal (spectral surgery 2026-06-11), belum dipublikasikan
 
 SIGReg = aproksimasi lossy & mahal dari realokasi spektral yang gratis post-hoc: ckpt run9 menekan persis subspace head baseline (variansi top-16 PC: 45%→16%), hasil ≈ ABTT-8 gratis, masih di bawah whitening murni, dan merusak OOD permanen ([[gaussian-regularization]], log 2026-06-10). Paradoks eff_rank terjawab: artefak domain pengukuran (eff_rank naik di STS-B, turun di wikitext val).
 
+## Update 2026-06-11 sore — contrastive training = learned spectral reallocation (#9 TERJAWAB)
+
+Empat prediksi terkonfirmasi pada all-MiniLM-L6-v2 + all-mpnet-base-v2: margin head ≥ 0 (vs BERT -0.17); dominasi top-16 turun 45%→24-29%; post-hoc tidak memberi gain lagi (SciFact malah rusak); ρ dan between-cluster head TETAP tinggi → training men-deweight sumbu cluster sampai berhenti beracun **tanpa membuang informasinya** (reallocation, bukan removal). Prinsip umum: **kualitas retrieval = keselarasan alokasi variansi dengan profil margin diskriminatif lintas spektrum**; MLM salah alokasi, post-hoc memperbaiki in-domain, contrastive mempelajarinya secara general. Status: terkonfirmasi 4 encoder × 2 task; korelasional terhadap "kenapa SBERT bekerja" (intervensi kausal = open question #12).
+
 ## Open problems yang dibuka
 
 - Prediktor skalar lintas-basis untuk efek transform (versi first-order gagal, Spearman -0.58 cross-family) — butuh memodelkan perubahan covariance eval di bawah transform.
-- Apakah contrastive fine-tuning (sentence-transformers) bekerja justru karena melakukan realokasi ini di weight space? (Prediksi: model SBERT punya margin head ≥ 0.)
+- **#12 — dekomposisi gap contrastive**: realokasi post-hoc hanya menjelaskan sebagian gap BERT→MiniLM (0.165→0.341 dari 0.647 di SciFact); sisanya realokasi non-diagonal atau fitur baru? Uji kausal: contrastive reallocator linear penuh di atas BERT beku.
 - Versi unsupervised dari margin spectrum (hard negative tanpa label).
 - Hubungan formal dengan CCA/probabilistic CCA (ρ-weighted whitening ≈ diagonal CCA; empiris setara whitening, tidak lebih baik).
 

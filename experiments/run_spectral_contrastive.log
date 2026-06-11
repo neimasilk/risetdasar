@@ -1,0 +1,64 @@
+D:\documents\risetdasar\experiments\.venv\Lib\site-packages\huggingface_hub\file_download.py:138: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\neima\.cache\huggingface\hub\models--sentence-transformers--all-MiniLM-L6-v2. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 14716.86it/s]
+
+===== all-MiniLM-L6-v2 =====
+[all-MiniLM-L6-v2/stsb/identity       ] R@1=0.8712  pearson=0.8697  MRR=0.9249
+[all-MiniLM-L6-v2/stsb/center         ] R@1=0.8674  pearson=0.8717  MRR=0.9227
+[all-MiniLM-L6-v2/stsb/abtt-4         ] R@1=0.8788  pearson=0.8619  MRR=0.9297
+[all-MiniLM-L6-v2/stsb/abtt-16        ] R@1=0.8636  pearson=0.8500  MRR=0.9206
+[all-MiniLM-L6-v2/stsb/abtt-64        ] R@1=0.8902  pearson=0.8247  MRR=0.9318
+[all-MiniLM-L6-v2/stsb/softwhiten-0.75] R@1=0.8561  pearson=0.8581  MRR=0.9156
+[all-MiniLM-L6-v2/stsb/whiten         ] R@1=0.8636  pearson=0.8448  MRR=0.9193
+[all-MiniLM-L6-v2/scifact/identity] SciFact nDCG@10: 0.6469  (n=300 queries)
+[all-MiniLM-L6-v2/scifact/abtt-16] SciFact nDCG@10: 0.6090  (n=300 queries)
+[all-MiniLM-L6-v2/scifact/softwhiten-0.75] SciFact nDCG@10: 0.6172  (n=300 queries)
+[all-MiniLM-L6-v2/scifact/whiten] SciFact nDCG@10: 0.5932  (n=300 queries)
+
+[all-MiniLM-L6-v2] anatomi: frac_var top-1=0.047 top-16=0.292 (BERT: 0.134 / 0.451)
+idx	rho	margin	between_ratio
+0	0.826	-0.031	0.753
+1	0.807	+0.076	0.548
+2	1.002	+0.094	0.662
+3	0.940	+0.106	0.490
+4	0.874	+0.211	0.628
+5	0.859	+0.163	0.131
+6	0.976	+0.247	0.259
+7	0.880	+0.305	0.474
+15	0.862	+0.295	0.061
+31	0.919	+0.426	0.012
+63	0.833	+0.598	0.006
+margin head(0:4)=+0.061  mid(16:128)=+0.552  rho head(0:4)=0.894  between head(0:16)=0.287
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 4597.90it/s]
+
+===== all-mpnet-base-v2 =====
+[all-mpnet-base-v2/stsb/identity       ] R@1=0.8750  pearson=0.8807  MRR=0.9268
+[all-mpnet-base-v2/stsb/center         ] R@1=0.8674  pearson=0.8819  MRR=0.9237
+[all-mpnet-base-v2/stsb/abtt-4         ] R@1=0.8712  pearson=0.8729  MRR=0.9256
+[all-mpnet-base-v2/stsb/abtt-16        ] R@1=0.8712  pearson=0.8599  MRR=0.9236
+[all-mpnet-base-v2/stsb/abtt-64        ] R@1=0.8826  pearson=0.8375  MRR=0.9307
+[all-mpnet-base-v2/stsb/softwhiten-0.75] R@1=0.8674  pearson=0.8576  MRR=0.9218
+[all-mpnet-base-v2/stsb/whiten         ] R@1=0.8674  pearson=0.8388  MRR=0.9224
+[all-mpnet-base-v2/scifact/identity] SciFact nDCG@10: 0.6430  (n=300 queries)
+[all-mpnet-base-v2/scifact/abtt-16] SciFact nDCG@10: 0.6137  (n=300 queries)
+[all-mpnet-base-v2/scifact/softwhiten-0.75] SciFact nDCG@10: 0.6405  (n=300 queries)
+[all-mpnet-base-v2/scifact/whiten] SciFact nDCG@10: 0.6261  (n=300 queries)
+
+[all-mpnet-base-v2] anatomi: frac_var top-1=0.034 top-16=0.244 (BERT: 0.134 / 0.451)
+idx	rho	margin	between_ratio
+0	0.923	+0.007	0.612
+1	0.770	+0.080	0.468
+2	0.970	+0.078	0.635
+3	0.900	+0.123	0.391
+4	0.886	+0.191	0.605
+5	0.860	+0.148	0.236
+6	0.976	+0.265	0.120
+7	0.956	+0.299	0.343
+15	0.895	+0.283	0.056
+31	0.845	+0.440	0.102
+63	0.871	+0.401	0.054
+margin head(0:4)=+0.072  mid(16:256)=+0.625  rho head(0:4)=0.891  between head(0:16)=0.248
+
+Wrote spectral_contrastive.tsv
+Referensi BERT: stsb identity 0.7159 / whiten 0.8182; scifact identity 0.1649 / softwhiten-0.75 0.3408; margin head PC0 -0.17; frac16 0.451.

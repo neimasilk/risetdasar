@@ -97,7 +97,9 @@ Ini pertanyaan awal yang kita bawa ke ingest paper pondasi. Akan di-refine/repla
 
 ### Dari spectral surgery (2026-06-11) — lanjutan #7
 
-9. **Apakah contrastive fine-tuning (SBERT dkk.) bekerja karena melakukan realokasi spektral yang sama di weight space?** Prediksi terukur: model sentence-transformers punya margin hard-negative head ≥ 0 dan dominasi head jauh lebih kecil. Kalau ya: "contrastive learning = learned task-aware spectral reallocation" — reinterpretasi besar, murah diuji (1 model HF + instrumen yang sudah ada).
+9. ~~**Apakah contrastive fine-tuning (SBERT dkk.) bekerja karena melakukan realokasi spektral yang sama di weight space?**~~ — **TERJAWAB: YA (2026-06-11 sore, `spectral_contrastive.py`)**. MiniLM+MPNet: margin head ≥ 0 (vs BERT -0.17), dominasi top-16 turun 45%→24-29%, post-hoc tidak menolong lagi (SciFact malah rusak), dan ρ + between-cluster head TETAP tinggi → **reallocation, bukan removal**. Prinsip umum terkonfirmasi 4 encoder × 2 task. Sub-pertanyaan baru → #12.
+
+12. **Dekomposisi gap contrastive**: BERT→MiniLM SciFact 0.165→0.647, tapi realokasi post-hoc in-domain hanya mencapai 0.341. Berapa porsi sisa gap dari (a) realokasi non-diagonal/nonlinear yang lebih baik, (b) fitur yang genuinely baru? Uji kausal: latih reallocator linear penuh (bukan diagonal di basis PCA) di atas BERT beku dengan contrastive loss — kalau menutup sebagian besar gap, "fitur sudah ada, alokasinya yang salah" (klaim kuat tentang apa yang sebenarnya dipelajari contrastive training).
 
 10. **Prediktor skalar lintas-basis**: M first-order (fixed hard negatives) gagal cross-family (Spearman -0.58). Versi yang memodelkan perubahan covariance eval di bawah transform — closed form atau perlu iterasi? Kalau ketemu: satu angka yang memprediksi efek transform linear apa pun pada retrieval.
 

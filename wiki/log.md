@@ -555,3 +555,20 @@ Prediktor skalar M (margin-tertimbang-variansi) bekerja SANGAT baik dalam satu k
 Multi-angle: 2 encoder (BERT, DistilBERT) x 2 eval (STS-B 264q, SciFact 300q) x 3 instrumen mekanistik independen (margin, cluster, rho) + 2 kontrol silang domain + ablasi koordinat. Semua deterministik/frozen (tidak ada noise training). Limitasi: n queries kecil (delta <3pp = noise), English-only, encoder MLM mean-pooled saja (model contrastive-trained BELUM diuji — open question baru), cluster via k-means bukan label genre gold, hard-negative fixed dari identity cosine.
 
 **Deliverable potensial**: arXiv note yang menggabungkan negative result v4 + mekanisme ini: "What makes embeddings retrievable? Reliable-but-anti-discriminative dominant directions, not anisotropy" — falsifikasi + mekanisme + preskripsi praktis (softwhiten-0.75 in-domain; perlakuan head tergantung task).
+
+## [2026-06-11, sore] eksperimen | Open question #9 TERJAWAB: contrastive training = learned spectral reallocation
+
+Lanjutan langsung discovery pagi: uji 4 prediksi pada model contrastive (all-MiniLM-L6-v2, all-mpnet-base-v2; mean-pool native) dengan instrumen yang sama (`spectral_contrastive.py`, `spectral_contrastive.tsv`).
+
+| Prediksi | BERT (sakit) | MiniLM / MPNet (contrastive) | Verdict |
+|---|---|---|---|
+| P1 margin head >= 0 | PC0 **-0.17** | PC0 -0.03 / **+0.01**; head(0:4) +0.06 / +0.07 | ✓ racun hilang |
+| P2 dominasi head kecil | top-16 = 45.1% | 29.2% / 24.4% (top-1: 13.4% -> 4.7%/3.4%) | ✓ |
+| P3 post-hoc tidak menolong lagi | whiten +10.2pp | STS-B ±1-2pp (noise); SciFact semua transform MERUSAK (0.647 -> 0.59-0.64) | ✓ tidak ada yang tersisa untuk direalokasi |
+| P4 rho head tetap tinggi | 0.84 | 0.89 / 0.89; between-cluster head tetap 0.29/0.25 | ✓ REALLOCATION bukan REMOVAL |
+
+P4 paling informatif: sumbu cluster/genre TIDAK dibuang oleh contrastive training — masih ada, masih di top PC (between-ratio PC0 0.75/0.61) — tapi porsi variansinya di-deweight sampai margin-nya berhenti negatif. Training memperbaiki ALOKASI, bukan menghapus informasi.
+
+**Prinsip umum (status: terkonfirmasi 4 encoder x 2 task):** kualitas retrieval embedding space ditentukan oleh keselarasan antara alokasi variansi dan profil margin diskriminatif lintas spektrum. Encoder MLM salah alokasi (sumbu dominan = anti-diskriminatif terhadap confusables); realokasi post-hoc memperbaikinya in-domain; contrastive training MEMPELAJARI realokasi ini secara general — dan ini kemungkinan bagian besar dari kenapa sentence-transformers bekerja. Angka pendukung: gap BERT->MiniLM SciFact identity 0.165 -> 0.647; bagian yang bisa ditiru post-hoc in-domain hanya sampai 0.341 — sisanya realokasi learned (+ fitur yang lebih baik; dekomposisi persisnya = pertanyaan lanjutan).
+
+Limitasi tambahan: 2 model contrastive dari keluarga sentence-transformers yang sama (distilasi/training mirip); belum diuji E5/GTE/BGE; klaim "kenapa SBERT bekerja" masih korelasional (belum ada intervensi kausal pada training).
