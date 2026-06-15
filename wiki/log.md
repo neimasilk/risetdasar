@@ -615,3 +615,14 @@ Limitasi tambahan: 2 model contrastive dari keluarga sentence-transformers yang 
 4. Sisa gap (0.421->0.647, ~47%): skala/diversitas pasangan, hard negatives, atau nonlinearitas genuine — terbuka (#13b/c).
 
 Tangga dekomposisi final SciFact: 0.165 (identity) -> 0.187 (whiten-wiki) -> 0.219 (abtt-64-wiki) -> 0.225 (W-shuffled) -> 0.304 (whiten-in-domain) -> 0.341 (softwhiten-0.75) -> 0.421 (W title-abstract) -> 0.647 (MiniLM).
+
+## [2026-06-15] menulis | arXiv note v0.2 — verifikasi angka, related work, figures, LaTeX siap kompilasi
+
+Sesi penulisan (Opsi B HANDOFF §6). Draft `paper/draft-retrievability.md` dinaikkan v0.1→v0.2 dan dikonversi ke LaTeX yang **terkompilasi bersih (7 halaman, 0 error)**.
+
+1. **Cross-check angka vs TSV — 1 diskrepansi ditemukan & dikoreksi.** Semua angka headline cocok (identity 0.7159, ABTT-16 0.8182 = whiten, PC0 margin 1.1847−1.3547 = −0.17, SciFact softwhiten-0.75 0.3408 > whiten 0.3035, reallocator 0.8409 / 0.421, contrastive frac16 0.292/0.244, dst). **Koreksi**: §6 "coordinate ablation ≤+0.5pp" SALAH — `axis-drop` di TSV menunjukkan +0.76pp (basis STS-B) dan +1.5pp (`axis-drop-64/wikitext` r1=0.7311). Diperbaiki jadi "≤+0.8pp (STS-B) / +1.5pp (wikitext), tetap jauh di bawah ABTT-16 +10.2pp".
+2. **Figures di-generate dari data** (`experiments/make_figures.py`, matplotlib ditambah ke deps). Fig1: spektrum per-arah margin/ρ/between/cumvar BERT vs MiniLM, dihitung ulang lewat instrumen yang sama (`hard_negative_margin_spectrum`, `rho_spectrum`, `cluster_between_ratio`) di basis PCA in-domain masing-masing model — **reproduksi independen** angka headline (BERT top-16 var 0.450 / margin PC0 −0.170; MiniLM 0.292 / −0.031). Fig2: ABTT sweep STS-B (naik) vs SciFact (turun) — disosiasi task-dependence. Output `paper/fig{1,2}_*.{pdf,png}`.
+3. **Related work ditulis** (§1b markdown + `paper/related.tex`): koreksi hormat per paper (Gao/Ethayarajh, Mu&Viswanath, Li/Su, Timkey, Rudman/IsoScore, Reimers/SimCSE) — atribusi level, bukan strawman; tiap koreksi mengakui resep lama sebagian benar.
+4. **LaTeX**: `paper/retrievability.tex` + `related.tex`, arXiv cs.CL style, semua tabel + 2 figure + bibliografi. Catatan eksplisit: arXiv ID/DOI bibtex BELUM diverifikasi (pelajaran DeepSeek halu ID — jangan trust tanpa cek). n-query disclaimer di tabel utama. §11 Reproducibility = peta klaim→TSV.
+
+Status paper: substansi lengkap & terverifikasi. Sisa sebelum submit: author/affiliation, verifikasi sitasi BibTeX, opsional E5/BGE (rontokkan caveat "satu keluarga model").

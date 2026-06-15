@@ -1,6 +1,19 @@
-# Handoff — risetdasar (per 2026-06-11)
+# Handoff — risetdasar (per 2026-06-15)
 
 Dokumen handoff untuk pick-up sesi berikutnya. Baca ini dulu sebelum apapun. Konstitusi proyek: `wiki/manifesto.md` (posisi thesis v4 relatif manifesto: lihat seksi "Posisi terhadap manifesto" di `wiki/thesis.md`).
+
+---
+
+## -1. UPDATE 2026-06-15 — arXiv note v0.2: terverifikasi, figures + LaTeX siap
+
+Opsi B HANDOFF §6 dieksekusi. **`paper/draft-retrievability.md` v0.2** + **`paper/retrievability.tex` (+`related.tex`) yang terkompilasi bersih (7 hal, 0 error, `pdflatex` ×2)**.
+
+- **Verifikasi angka**: semua headline cocok vs `experiments/spectral_*.tsv`. Satu diskrepansi dikoreksi: §6 coordinate ablation "≤+0.5pp" → fakta TSV +0.8pp (STS-B) / +1.5pp (wikitext, `axis-drop-64/wikitext`=0.7311). Masih ≪ ABTT-16 +10.2pp.
+- **Figures** (`experiments/make_figures.py`, butuh `uv run`; matplotlib sudah di deps): Fig1 spektrum BERT-vs-MiniLM (margin/ρ/between/cumvar, dihitung ULANG lewat instrumen yang sama = reproduksi independen: BERT top-16 var 0.450/margin PC0 −0.170, MiniLM 0.292/−0.031); Fig2 ABTT sweep STS-B↑ vs SciFact↓. Output `paper/fig{1,2}_*.{pdf,png}`.
+- **Related work** ditulis (koreksi hormat: Gao/Ethayarajh/Mu/Li/Su/Timkey/Rudman/SimCSE).
+- **Sisa sebelum submit** (lihat TODO di draft + §11 Reproducibility): author/affiliation; **verifikasi BibTeX arXiv ID/DOI** (belum dicek — JANGAN trust tanpa verifikasi, pelajaran DeepSeek); opsional E5/BGE non-SBERT-family untuk caveat "satu keluarga model"; opsional #13b hard-negative mining.
+
+Build PDF: `cd paper && pdflatex retrievability && pdflatex retrievability`. Regen figures: `cd experiments && uv run python make_figures.py`.
 
 ---
 

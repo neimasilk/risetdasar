@@ -1,0 +1,309 @@
+% retrievability.tex — arXiv cs.CL draft
+% Converted from paper/draft-retrievability.md (v0.2, 2026-06-15).
+% Build: pdflatex retrievability && bibtex retrievability && pdflatex x2
+% NOTE: bibliography entries below carry author/year/venue only. arXiv IDs / DOIs
+% are intentionally left as TODO comments — VERIFY before adding (project lesson:
+% an LLM consultant once hallucinated an arXiv ID; never trust a citation ID unchecked).
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{natbib}
+
+\newcommand{\rone}{R@1}
+\newcommand{\ndcg}{nDCG@10}
+
+\title{What Makes Embeddings Retrievable? Reliable but\\
+Anti-Discriminative Dominant Directions, Not Anisotropy}
+\author{Mukhlis Amien\\\texttt{risetdasar}}
+\date{Draft, June 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ``anisotropy'' account of why frozen masked-language-model (MLM) sentence
+embeddings retrieve poorly---and why whitening or distribution-matching fixes
+them---misattributes the phenomenon. With linear interventions on frozen
+BERT/DistilBERT embeddings, we show: (1) on STS-B paraphrase retrieval, removing
+just 16 of 768 in-domain principal directions reproduces the entire gain of full
+whitening ($+10.2$\,pp \rone); (2) these dominant directions are \emph{reliable}
+(highest paraphrase-pair correlation, $\rho\approx0.94$) yet
+\emph{anti-discriminative} (hard negatives agree with the query along them more
+than gold pairs do; margin $-0.17$)---they are coarse cluster/genre axes whose
+variance dominance drowns the mid-spectrum where discrimination lives; (3) the
+optimal treatment is task-dependent: dropping the head is right when confusables
+share a cluster (paraphrase mining) but damaging for cross-topic corpus retrieval
+(BEIR SciFact), where partial flattening ($\sigma^{-0.75}$) beats full whitening
+($0.341$ vs $0.304$ \ndcg); (4) the relevant directions are corpus-specific---head
+subspaces across corpora are near-orthogonal, cross-corpus statistics fail in both
+directions, and coordinate-level ``rogue dimension'' ablation does nothing;
+(5) post-training distribution matching (a SIGReg case study) is an expensive,
+lossy approximation of this free post-hoc reallocation that additionally causes
+catastrophic forgetting out of domain; and (6) contrastive sentence encoders
+(MiniLM, MPNet) exhibit exactly the signature predicted if their training
+\emph{learns} this reallocation: non-negative head margins, halved head dominance,
+no remaining post-hoc gains---while retaining the cluster information
+(reallocation, not removal). Retrieval quality is governed by the alignment
+between a space's variance allocation and its discrimination profile over the
+spectrum, relative to where the task's confusables live.
+\end{abstract}
+
+\section{Introduction}
+A long line of work links the poor retrieval performance of pretrained language
+model embeddings to \emph{anisotropy}---representations occupying a narrow cone
+\citep{gao2019,ethayarajh2019}---and proposes global fixes: all-but-the-top
+\citep{mu2018}, BERT-flow \citep{li2020}, whitening \citep{su2021}, or removing
+``rogue dimensions'' \citep{timkey2021}. Yet the empirical picture is
+contradictory: whitening helps some benchmarks and hurts others, isotropy metrics
+do not track gains \citep{rudman2022}, and ``rogue dimensions'' are framed
+sometimes as coordinates and sometimes as subspaces.
+
+We resolve these contradictions by relocating the phenomenon. Using only linear,
+(near-)invertible interventions on \emph{frozen} encoders and three
+direction-resolved instruments, we show the operative structure is a small set of
+in-domain dominant directions that are reliable but anti-discriminative, that the
+correct treatment depends on where the task's confusables live, and that
+contrastive training works by \emph{learning} the same reallocation we can apply
+post-hoc. Our contributions are findings (1)--(6) above plus honest negatives: a
+scalar predictor of transform quality that fails across bases, and a failed
+distribution-matching post-training bet that we report as a case study.
+
+\input{related} % Related work (paper/related.tex)
+
+\section{Setup}\label{sec:setup}
+\textbf{Encoders.} \texttt{bert-base-uncased}, \texttt{distilbert-base-uncased}
+(frozen, mean-pooled); \texttt{all-MiniLM-L6-v2}, \texttt{all-mpnet-base-v2}
+(contrastive references). \textbf{Evals.} STS-B dev paraphrase retrieval
+(\rone/MRR over 264 gold $\geq 4$ queries vs all 1500 candidates; Pearson),
+BEIR SciFact (\ndcg, 300 queries, 5183 docs). \textbf{Transform zoo.} Diagonal
+reweightings in the PCA basis of a stats corpus: ABTT-$k$, soft-whitening
+$\sigma^{-\alpha}$, whiten-head-$k$/whiten-tail-$k$, $\rho$-weighted (diagonal
+CCA). Stats sources: STS-B train sentences (inductive in-domain), wikitext,
+SciFact corpus. \textbf{Instruments} per direction $i$: reliability
+$\rho_i = \mathrm{paircov}/\mathrm{var}$ (gold train pairs); hard-negative margin
+$m_i = (\mathrm{signal}_i - \mathrm{hardneg}_i)/\mathrm{var}_i$ (top-10 non-match
+negatives under identity cosine); between-cluster variance ratio (k-means $k=8$).
+\textbf{Noise floor.} $\pm2.7$\,pp (264 queries) / $\pm2.6$\,pp (300 queries) at
+$1\sigma$; only effects $\gtrsim 4$\,pp are interpreted.
+
+\section{Finding 1 --- a 16-direction phenomenon}\label{sec:f1}
+On STS-B, removing a handful of in-domain head PCs reproduces the full whitening
+gain (Table~\ref{tab:abtt}; Figure~\ref{fig:taskdep}a).
+
+\begin{table}[h]\centering
+\caption{STS-B ABTT-$k$ sweep vs whitening ($n=264$; in-domain PCA basis).}
+\label{tab:abtt}
+\begin{tabular}{lc}
+\toprule
+$k$ & STS-B \rone \\
+\midrule
+0 & 0.716 \\
+8 & 0.784 \\
+16 & \textbf{0.818} (= full whitening) \\
+256 & 0.811 (plateau) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DistilBERT: plateau at $k\approx8$--$16$ (0.826 vs whiten 0.833). Empirically
+whiten-head-$k \approx$ ABTT-$k$ and whiten-tail-$k \approx$ full whitening: the
+operative ingredient is \emph{removing head dominance}, not equalizing the tail.
+
+\section{Finding 2 --- anatomy: reliable but anti-discriminative}\label{sec:f2}
+Figure~\ref{fig:anatomy} plots the full per-direction spectra; Table~\ref{tab:anatomy}
+gives representative points.
+
+\begin{table}[h]\centering
+\caption{Direction anatomy (BERT; DistilBERT in parentheses for PC0).}
+\label{tab:anatomy}
+\begin{tabular}{lccc}
+\toprule
+direction & $\rho$ (reliability) & margin vs hard-neg & between-cluster \\
+\midrule
+PC0 & 0.94 (max) & $\mathbf{-0.17}$ $(-0.13)$ & 0.90 $(0.90)$ \\
+PC1 & 0.80 & $-0.05$ & 0.80 \\
+mid 16--255 & 0.6--0.85 & $\mathbf{+0.48}$ & 0.025 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The head is neither noise nor ``degeneration'': gold pairs agree along it most
+strongly of all directions. It is coarse data-manifold structure (genre/topic)
+that is \emph{wrong for the task}---same-cluster hard negatives agree along it even
+more. Under cosine similarity, direction weight $\propto$ variance, so these axes
+drown the discriminative mid-spectrum.
+
+\section{Finding 3 --- task-dependence}\label{sec:f3}
+The same instruments give the \emph{opposite} prescription for cross-topic corpus
+retrieval (Table~\ref{tab:scifact}; Figure~\ref{fig:taskdep}b).
+
+\begin{table}[h]\centering
+\caption{SciFact, stats fit on its own corpus ($n=300$).}
+\label{tab:scifact}
+\begin{tabular}{lc}
+\toprule
+transform & \ndcg \\
+\midrule
+identity & 0.165 \\
+ABTT-8 & 0.138 (\textbf{hurts}) \\
+full whitening & 0.304 \\
+\textbf{softwhiten} $\sigma^{-0.75}$ & \textbf{0.341} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cross-topic retrieval \emph{needs} the coarse axes (they discriminate topics) but
+deweighted, not removed. Full whitening over-amplifies the noisy tail:
+$\sigma^{-0.75} > \sigma^{-1}$ here and on DistilBERT STS-B ($0.845 > 0.833$).
+Prescription: match the head treatment to where confusables live.
+
+\section{Finding 4 --- corpus-specificity}\label{sec:f4}
+No universal rogue directions at the sentence level. (i) Cross-domain double
+dissociation: SciFact-stats on STS-B $\leq +0.8$\,pp (whiten $-1.9$\,pp);
+STS-B-stats on SciFact: whiten $0.131 < 0.165$ identity; wikitext on STS-B
+$\leq +1.1$\,pp. (ii) Head subspace overlap across corpora: the top PC of one
+corpus captures 0.4--0.9\% of another's variance vs 13--26\% of its own (ratio
+$\sim$0.03). (iii) Coordinate ablation (Timkey-style): zeroing the top-$k$
+highest-variance raw coordinates changes \rone\ by at most $+0.8$\,pp (STS-B basis,
+$k\leq64$) and $+1.5$\,pp (wikitext basis)---both far below ABTT-16's $+10.2$\,pp
+on PCA directions; top-16 coordinate overlap across corpora is 2/16. The
+phenomenon lives in in-domain PCA bases, not coordinates. (iv) In the wikitext
+basis the top direction's margin is \emph{positive} ($+0.06$): the poison axes are
+the \emph{eval domain's own} dominant axes.
+
+\section{Finding 5 --- distribution-matching post-training is a lossy approximation; a causal probe}\label{sec:f5}
+\textbf{SIGReg case study (falsified thesis).} (a) SIGReg post-training on
+wikitext (1500 steps, RTX 4080) reaches $0.777$--$0.788$ \rone\ $\approx$ free
+ABTT-8; whitening on top still improves ($0.837$): partial reallocation,
+expensively learned. (b) Its checkpoint suppresses precisely the baseline's head
+subspace (variance in baseline top-16 PCs: $45\%\!\to\!16\%$). (c) On SciFact it
+catastrophically forgets ($0.076$ vs $0.165$ baseline; $\lambda{=}0$ control
+$0.047$): weight-space adaptation is lossy; post-hoc transforms are
+(near-)invertible and safe. The earlier ``eff\_rank paradox'' was a
+measurement-domain artifact.
+
+\textbf{(d) Causal test --- frozen-feature linear reallocator} $W = I + \Delta W$
+(590K params), InfoNCE, \emph{encoder frozen}:
+\begin{itemize}
+\item \emph{Generic pairs fail}: 32K wikitext adjacent-span pairs $\to$ no effect
+on either eval (STS-B $0.720$--$0.727 \approx$ identity; SciFact $0.155$--$0.163$;
+3 seeds; $\approx$ shuffled control; spectral signature unchanged). In-batch
+negatives from a small homogeneous corpus are separable by the existing dominant
+axes---no pressure to reallocate. (Caveat: does not rule out web-scale diverse
+generic pairs.)
+\item \emph{Paraphrase-grade pairs succeed}: 1.1K STS-B gold train pairs $\to$
+\rone\ $\mathbf{0.841}$, closing $\sim$81\% of the BERT$\to$MiniLM gap
+($0.716\!\to\!0.871$) on a frozen encoder. ($+2.3$\,pp over whitening 0.818---within
+noise at $n=264$; the defensible claim is the gap fraction, not superiority.)
+\item \emph{Structural OOD safety}: $\mathrm{cond}(W)=5.5\!\times\!10^4$
+(aggressive) yet SciFact $-0.2$\,pp; SIGReg weight training $-8.9$\,pp.
+Frozen-feature adaptation is aggressive in-domain, neutral OOD; weight adaptation
+is catastrophic even when mild.
+\item \textbf{Conclusion}: the features needed for near-SBERT paraphrase retrieval
+already exist in frozen BERT; what contrastive training must supply is the
+\emph{allocation}, and learning it requires pairs that exhibit the task's
+confusable structure---pair quality, not model capacity, is the binding constraint.
+\end{itemize}
+
+\textbf{(e) Unsupervised in-domain pairs for corpus retrieval.} $W$ trained on
+5.2K SciFact (title, abstract) pairs---no qrels/queries, same corpus access as
+in-domain whitening---reaches $\mathbf{0.421}$ \ndcg\ (3 seeds, $\pm0.005$):
+$+8$\,pp over the best post-hoc transform (0.341), closing 53\% of the
+BERT$\to$MiniLM gap ($0.165\!\to\!0.647$), frozen and linear. Shuffled-pairs
+control: 0.225. Bonus: this $W$ \emph{also} improves STS-B ($+4$--$5$\,pp), i.e.,
+learned reallocation transfers across domains where corpus-PCA statistics do not.
+Decomposition ladder: $0.165 \to 0.187$ (whiten-transfer) $\to 0.219$
+(ABTT-64-transfer) $\to 0.225$ (W-shuffled) $\to 0.304$ (whiten-in-domain) $\to
+0.341$ (softwhiten) $\to 0.421$ (W-pairs) $\to 0.647$ (MiniLM). Remaining
+$\sim$47\%: pair scale/diversity, hard negatives, or genuine nonlinearity---open.
+
+\section{Finding 6 --- contrastive encoders carry the predicted signature}\label{sec:f6}
+Four predictions confirmed on MiniLM + MPNet (Figure~\ref{fig:anatomy}, blue):
+head margins $\geq 0$ ($-0.03$/$+0.01$ vs BERT $-0.17$); top-16 dominance
+$45\%\!\to\!24$--$29\%$; post-hoc transforms no longer help (SciFact: all hurt);
+$\rho$ and between-cluster of the head remain high $\Rightarrow$
+\textbf{reallocation, not removal}---the cluster information survives, deweighted
+below toxicity.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig1_anatomy.pdf}
+\caption{Per-direction spectra in each model's own in-domain STS-B-train PCA
+basis: BERT (MLM, red) vs MiniLM (contrastive, blue). (a) hard-negative margin
+(BERT dips negative at the head; MiniLM stays $\geq 0$); (b) gold-pair reliability
+$\rho$ (both high at the head---information is not removed); (c) between-cluster
+ratio (both spike at the head---the head is the cluster axis in both);
+(d) cumulative variance (BERT 45\% in top-16 PCs, MiniLM 29\%).}
+\label{fig:anatomy}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig2_taskdep.pdf}
+\caption{The optimal head treatment is task-dependent. (a) STS-B \rone\ rises as
+head PCs are removed (ABTT), plateauing at full whitening; (b) SciFact \ndcg\
+\emph{falls} under ABTT and is maximized by partial flattening (softwhiten-0.75),
+not removal.}
+\label{fig:taskdep}
+\end{figure}
+
+\section{Honest negatives \& limitations}\label{sec:neg}
+A first-order scalar predictor of transform quality (variance-weighted margin,
+fixed confusable set) achieves $r=+0.97$ within one basis family but \emph{fails
+across bases} (Spearman $-0.58$): reweighting reshapes the eval covariance and the
+confusable structure. \texttt{cos\_random} measured on the eval set is itself a
+proxy for in-domain head dominance---which is why the isotropy literature's
+correlations were real even though the causal story and its prescriptions were
+wrong; ``perfectly isotropic'' transforms span \rone\ $0.70$--$0.82$. Limits:
+$n=264/300$ queries; English; mean pooling; 2 MLM + 2 contrastive encoders (same
+model family); cluster probe via k-means, not gold genres; hard negatives fixed
+under identity cosine.
+
+\section{Practical prescriptions}\label{sec:prescr}
+(1) Fit reallocation statistics \emph{in-domain} (on the candidate corpus); never
+transfer them across corpora. (2) Default to softwhiten $\alpha\approx0.75$, not
+full whitening. (3) For same-cluster confusable tasks (paraphrase mining), ABTT-16
+is as good and cheaper. (4) Never post-train encoder weights for this---post-hoc
+is better in-domain and strictly safer OOD.
+
+\section{Reproducibility}\label{sec:repro}
+All numbers come from committed artifacts under \texttt{experiments/}; figures
+regenerate via \texttt{uv run python make\_figures.py}, which independently
+re-derives the headline values (BERT top-16 variance 0.450, margin PC0 $-0.170$;
+MiniLM 0.292 / $-0.031$; STS-B ABTT-16 0.818 = full whitening; SciFact ABTT-8
+0.138 $<$ identity 0.165 $<$ softwhiten-0.75 0.341). Per-claim TSV sources are
+listed in the project handoff.
+
+% ---------------------------------------------------------------------------
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}
+% TODO: verify arXiv IDs / DOIs before submission. Entries below are
+% author/title/venue/year only (known); do NOT add an ID you have not checked.
+\bibitem[Gao et al.(2019)]{gao2019} J.~Gao, D.~He, X.~Tan, T.~Qin, L.~Wang, T.-Y.~Liu.
+  \emph{Representation Degeneration Problem in Training Natural Language Generation Models}. ICLR, 2019.
+\bibitem[Ethayarajh(2019)]{ethayarajh2019} K.~Ethayarajh.
+  \emph{How Contextual are Contextualized Word Representations? Comparing the Geometry of BERT, ELMo, and GPT-2 Embeddings}. EMNLP-IJCNLP, 2019.
+\bibitem[Mu \& Viswanath(2018)]{mu2018} J.~Mu, P.~Viswanath.
+  \emph{All-but-the-Top: Simple and Effective Postprocessing for Word Representations}. ICLR, 2018.
+\bibitem[Li et al.(2020)]{li2020} B.~Li, H.~Zhou, J.~He, M.~Wang, Y.~Yang, L.~Li.
+  \emph{On the Sentence Embeddings from Pre-trained Language Models} (BERT-flow). EMNLP, 2020.
+\bibitem[Su et al.(2021)]{su2021} J.~Su, J.~Cao, W.~Liu, Y.~Ou.
+  \emph{Whitening Sentence Representations for Better Semantics and Faster Retrieval}. 2021.
+\bibitem[Timkey \& van Schijndel(2021)]{timkey2021} W.~Timkey, M.~van Schijndel.
+  \emph{All Bark and No Bite: Rogue Dimensions in Transformer Language Models Obscure Representational Quality}. EMNLP, 2021.
+\bibitem[Rudman et al.(2022)]{rudman2022} W.~Rudman, N.~Gillman, T.~Rayne, C.~Eickhoff.
+  \emph{IsoScore: Measuring the Uniformity of Embedding Space Utilization}. Findings of ACL, 2022.
+\bibitem[Reimers \& Gurevych(2019)]{reimers2019} N.~Reimers, I.~Gurevych.
+  \emph{Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks}. EMNLP-IJCNLP, 2019.
+\bibitem[Gao et al.(2021)]{simcse2021} T.~Gao, X.~Yao, D.~Chen.
+  \emph{SimCSE: Simple Contrastive Learning of Sentence Embeddings}. EMNLP, 2021.
+\end{thebibliography}
+
+\end{document}

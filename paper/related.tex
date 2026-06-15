@@ -1,0 +1,55 @@
+% related.tex — Related work section, \input by retrievability.tex
+\section{Related work}\label{sec:related}
+We build on a decade of work on embedding geometry; our contribution is to
+relocate the phenomenon, not deny it. Each correction is to the \emph{level of
+attribution}, and in each case the prior method's operational advice remains
+partly right.
+
+\paragraph{Representation degeneration / anisotropy
+\citep{gao2019,ethayarajh2019}.} These works showed pretrained LM
+representations occupy a narrow cone and argued this harms similarity. We confirm
+the symptom (our \texttt{cos\_random} proxy tracks retrieval rank-wise) but find
+the causal locus is not the global cone shape: it is $\sim$16 of 768 in-domain
+principal directions (\S\ref{sec:f1}). Those directions are not ``degenerate''---they
+carry the \emph{highest} gold-pair reliability of any direction
+($\rho\approx0.94$, \S\ref{sec:f2}). They are coarse genre/topic structure that is
+wrong for the task's confusables, not noise. The anisotropy correlations were real
+but mis-levelled, which is why global ``push toward isotropy'' prescriptions
+miscalibrate.
+
+\paragraph{All-but-the-top \citep{mu2018}.} ABTT is operationally near-optimal on
+STS-B (\S\ref{sec:f1}: ABTT-16 reproduces full whitening), but the mechanism is
+not ``common dominant directions are uninformative'': those directions are highly
+informative yet anti-discriminative relative to the confusable set. And the
+prescription reverses for cross-topic corpus retrieval, where ABTT \emph{hurts} and
+one must deweight, not delete (\S\ref{sec:f3}).
+
+\paragraph{BERT-flow / whitening \citep{li2020,su2021}.} Whitening is a strong,
+parameter-free baseline---in our case study it dominates an expensive
+distribution-matching objective in every regime (\S\ref{sec:f5}). Two caveats:
+(i) full whitening over-amplifies the noisy tail; softwhiten $\sigma^{-0.75}$ beats
+it on SciFact ($0.341$ vs $0.304$) and DistilBERT STS-B; (ii) whitening statistics
+are corpus-specific---transferring across domains is unsafe (\S\ref{sec:f4}), and
+\emph{any} weight-space post-training on an off-domain corpus catastrophically
+forgets, which whitening's invertibility avoids.
+
+\paragraph{Rogue dimensions \citep{timkey2021}.} At the token level a few
+\emph{coordinate} dimensions dominate cosine. At the mean-pooled sentence level the
+phenomenon lives in the in-domain \emph{PCA basis}, not coordinates: zeroing top
+high-variance coordinates changes \rone\ by at most $+0.8$--$1.5$\,pp (vs ABTT-16's
+$+10.2$\,pp), and top-16 coordinates overlap only 2/16 across corpora
+(\S\ref{sec:f4}).
+
+\paragraph{Isotropy measurement \citep{rudman2022}.} A scalar isotropy metric
+cannot capture a per-direction, task- and corpus-dependent margin profile; we
+report direction-resolved instruments instead, and show (\S\ref{sec:neg}) that even
+our own first-order scalar predictor fails across bases.
+
+\paragraph{Contrastive sentence encoders
+\citep{reimers2019,simcse2021}.} Usually explained via alignment+uniformity, these
+encoders, in our geometry-resolved account, perform the same head-deweighting we
+apply post-hoc but \emph{learn} and \emph{generalize} it---deweighting dominant
+cluster axes until their margin is non-negative while retaining the cluster
+information (reallocation, not removal; \S\ref{sec:f6}). Our causal probe
+(\S\ref{sec:f5}) shows the discriminative features already exist in frozen BERT;
+training supplies the allocation.

@@ -33,3 +33,12 @@ desktop.ini
 .idea/
 *.swp
 *~
+
+# LaTeX build artifacts (keep .tex sources + .pdf output)
+*.aux
+*.out
+paper/*.log
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
