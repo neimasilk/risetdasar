@@ -140,6 +140,8 @@ All numbers come from committed artifacts under `experiments/`; figures regenera
 - [x] Figure 1 (anatomy spectra BERT vs MiniLM) + Figure 2 (ABTT sweep STS-B vs SciFact) — generated, `make_figures.py`
 - [x] Related work paragraf per paper yang dikoreksi (Gao/Ethayarajh/Mu/Li/Su/Timkey/Rudman + contrastive) — nada hormat
 - [x] Cek ulang angka vs TSV (independen via `make_figures.py`); n-query disclaimer di tabel utama
-- [ ] Konversi ke LaTeX (arXiv cs.CL) — draft LaTeX di `paper/retrievability.tex` (figures + tabel siap; tinggal polish bib)
-- [ ] Tambah author/affiliation; verifikasi sitasi BibTeX (jangan trust ID tanpa cek — lihat pelajaran DeepSeek halu arXiv ID)
+- [x] Konversi ke LaTeX (arXiv cs.CL) — `paper/retrievability.tex` + `related.tex`, kompilasi bersih 7 hal
+- [x] Author/affiliation (Mukhlis Amien, Informatics UBN, amien@ubhinus.ac.id)
+- [x] Verifikasi 9 sitasi BibTeX vs arXiv/ACL Anthology (2026-06-15): arXiv ID semua dicek; nomor halaman hanya dipasang yang terkonfirmasi (Ethayarajh/Timkey/SimCSE)
 - [ ] (opsional) E5/BGE non-SBERT-family untuk merontokkan caveat "satu keluarga model" (§9)
+- [ ] Pilih venue + format ulang sesuai template venue (lihat catatan venue di HANDOFF)
