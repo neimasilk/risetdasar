@@ -15,6 +15,18 @@ Opsi B HANDOFF §6 dieksekusi. **`paper/draft-retrievability.md` v0.2** + **`pap
 
 Build PDF: `cd paper && pdflatex retrievability && pdflatex retrievability`. Regen figures: `cd experiments && uv run python make_figures.py`.
 
+### Rencana venue (target: Scopus-indexed, gratis/no-APC, Q bebas — per permintaan user 2026-06-15)
+
+Opsi gratis + Scopus yang terverifikasi (web search 2026-06-15):
+1. **arXiv (cs.CL) DULU** — selalu; gratis, instan, cap prioritas. `paper/retrievability.tex` siap.
+2. **ACL Anthology workshop** (no-APC; venue utama *ACL ter-index Scopus): fit terbaik untuk format note. Kandidat tematik: *Insights from Negative Results in NLP* (cocok dgn falsifikasi v4 + honest negatives) atau *RepL4NLP* (topik persis). Caveat: indexing Scopus paper workshop kurang konsisten dibanding main-conf.
+3. **TACL** (Transactions of ACL, MIT Press) — **diamond OA, no APC, Scopus Q1, IF~10.9**. Gratis & bergengsi tapi bar jurnal: perlu ekspansi (E5/BGE, lebih banyak task). Aspirational.
+4. **Jurnal model langganan (publish gratis kalau TIDAK ambil opsi OA berbayar)** — Elsevier on-topic: *Information Processing & Management* (IR), *Knowledge-Based Systems*. Konfirmasi kuartil Scopus terkini + tolak opsi OA berbayar.
+
+HINDARI (berbayar APC, bukan "gratis"): MDPI (MAKE/Applied Sciences), IEEE Access, Elsevier *Natural Language Processing Journal* (APC ~$915). Waspada jurnal "Scopus" predator.
+
+Implikasi scope: format note sekarang pas untuk workshop apa adanya; TACL/jurnal butuh ekspansi (tambah encoder E5/BGE = §9 caveat, mungkin task ketiga).
+
 ---
 
 ## 0. UPDATE 2026-06-11 — DISCOVERY: open question #7 TERJAWAB (spectral surgery)
