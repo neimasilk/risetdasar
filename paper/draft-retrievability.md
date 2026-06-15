@@ -1,5 +1,7 @@
 # What Makes Embeddings Retrievable? Reliable but Anti-Discriminative Dominant Directions, Not Anisotropy
 
+*Mukhlis Amien — Informatics, Universitas Bhinneka Nusantara — amien@ubhinus.ac.id*
+
 *Draft v0.2 — 2026-06-15. Status: semua angka final & cross-checked vs `experiments/spectral_*.tsv` (lihat §11 Reproducibility). §7 (causal reallocator) terisi penuh. Bahasa: EN untuk arXiv; draft ini campur ID di catatan.*
 
 ## Abstract (draft)
